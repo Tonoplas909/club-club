@@ -1,0 +1,155 @@
+/* Hallmark · shape: app screen · genre: playful · theme: custom (console launcher, direction chosen by the user)
+ * nav: wordmark and clock, a cover rail at the foot · signature: the game's own 3D vehicle leaving its full-screen capture · states: rest, hover, selected, focus, active, popped, no-WebGL
+ * contrast: scrim under all text · v2.0.0 */
+/* Hallmark · pre-emit critique: P5 H4 E4 S5 R3 V4 · weakest: R, the user asked for more character, so the logos, colours and blur are deliberate */
+@import url("./tokens.css");
+@import url("./base.css");
+
+.console {
+  --jeu: var(--color-drift);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 11fr) minmax(0, 13fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas: "barre barre" "fiches cible" "rail rail";
+  height: 100svh;
+  min-height: 37.5rem;
+  overflow: hidden;
+  padding: var(--space-lg) var(--gutter) var(--space-md);
+  isolation: isolate;
+}
+.console[data-actif="rallye"] { --jeu: var(--color-rallye); }
+.console[data-actif="moto"] { --jeu: var(--color-moto); }
+.console[data-actif="chantier"] { --jeu: var(--color-chantier); }
+
+/* ---- fonds plein écran ---------------------------------------------- */
+.fonds { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
+.fond { position: absolute; inset: 0; opacity: 0; transition: opacity var(--dur-long) var(--ease-out); }
+.fond img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+/* La capture floutée prend le relais quand l'objet sort : profondeur de champ. */
+.fond .flou { filter: blur(9px) brightness(0.6); opacity: 0; transition: opacity var(--dur-long) var(--ease-out); }
+.console.est-sorti .flou { opacity: 1; }
+.console[data-actif="drift"] .fond[data-pour="drift"],
+.console[data-actif="rallye"] .fond[data-pour="rallye"],
+.console[data-actif="moto"] .fond[data-pour="moto"],
+.console[data-actif="chantier"] .fond[data-pour="chantier"] { opacity: 1; }
+.fonds::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, color-mix(in oklab, var(--color-paper) 92%, transparent) 8%, color-mix(in oklab, var(--color-paper) 62%, transparent) 36%, transparent 64%),
+    linear-gradient(0deg, color-mix(in oklab, var(--color-paper) 94%, transparent) 6%, transparent 44%),
+    linear-gradient(180deg, color-mix(in oklab, var(--color-paper) 72%, transparent), transparent 22%);
+}
+
+/* ---- barre ----------------------------------------------------------- */
+.barre { grid-area: barre; display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); }
+.marque { display: flex; align-items: stretch; gap: var(--space-xs); max-width: none; font-size: var(--text-3xl); line-height: 1.02; text-transform: uppercase; white-space: nowrap; }
+.marque span { padding: var(--space-2xs) var(--space-xs); }
+.marque span:last-child { background: var(--jeu); color: var(--color-on-jeu); transform: skewX(-10deg); transition: background-color var(--dur-long) var(--ease-out); }
+.heure { font-family: var(--font-display); font-size: var(--text-2xl); font-weight: 800; font-variant-numeric: tabular-nums; }
+
+/* ---- fiche du jeu choisi --------------------------------------------- */
+.fiches { grid-area: fiches; display: flex; align-items: center; min-height: 0; min-width: 0; }
+.fiche { display: none; width: 100%; }
+.console[data-actif="drift"] .fiche[data-pour="drift"],
+.console[data-actif="rallye"] .fiche[data-pour="rallye"],
+.console[data-actif="moto"] .fiche[data-pour="moto"],
+.console[data-actif="chantier"] .fiche[data-pour="chantier"] { display: grid; justify-items: start; gap: var(--space-md); }
+.fiche > * { animation: arrive var(--dur-long) var(--ease-out) both; }
+.fiche > :nth-child(2) { animation-delay: 50ms; }
+.fiche > :nth-child(3) { animation-delay: 100ms; }
+.fiche > :nth-child(4) { animation-delay: 150ms; }
+@keyframes arrive { from { opacity: 0; transform: translateX(calc(-1 * var(--space-xl))); } }
+
+.titre { max-width: 100%; }
+.titre img { width: auto; max-width: min(100%, 34rem); max-height: min(24svh, 14rem); object-fit: contain; object-position: left center; }
+.titre--pixel { font-family: var(--font-pixel); font-weight: 700; font-size: clamp(2.25rem, min(5vw, 9svh), 4.75rem); line-height: 1.05; text-transform: uppercase; color: var(--color-chantier-or); text-shadow: 0 5px 0 var(--color-paper); }
+.accroche { max-width: 24ch; font-family: var(--font-display); font-size: var(--text-3xl); font-weight: 800; line-height: 1.05; text-transform: uppercase; text-wrap: balance; }
+.detail { font-size: var(--text-lg); color: var(--color-ink-2); }
+.chiffres { display: flex; flex-wrap: wrap; gap: var(--space-sm) var(--space-xl); margin: 0; }
+.chiffres div { display: flex; flex-direction: column-reverse; }
+.chiffres dd { margin: 0; font-family: var(--font-display); font-size: var(--text-3xl); font-weight: 800; line-height: 1; color: var(--jeu); font-variant-numeric: tabular-nums; }
+.chiffres dt { font-size: var(--text-sm); color: var(--color-ink-2); }
+
+.jouer {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: 64px;
+  margin-top: var(--space-xs);
+  padding: 0 var(--space-2xl) 0 var(--space-xl);
+  background: var(--jeu);
+  color: var(--color-on-jeu);
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+  font-weight: 800;
+  line-height: 1.02;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 22px) 100%, 0 100%);
+  transition: transform var(--dur-micro) var(--ease-out);
+}
+.jouer svg { width: 24px; height: 24px; fill: currentColor; }
+.jouer:hover { transform: translateX(var(--space-2xs)); }
+.jouer:active { transform: translateY(2px); }
+/* le découpage en biais masquerait un contour extérieur */
+.jouer:focus-visible { outline: 3px solid var(--color-on-jeu); outline-offset: -8px; }
+
+.cible { grid-area: cible; min-width: 0; min-height: 0; }
+
+/* ---- rail des jeux ---------------------------------------------------- */
+.rail { grid-area: rail; display: flex; align-items: flex-end; gap: var(--space-md); min-width: 0; padding: var(--space-lg) var(--space-2xs) var(--space-2xs); overflow-x: auto; scrollbar-width: none; }
+.vignette { position: relative; flex: 1 1 0; min-width: 9rem; max-width: 17rem; aspect-ratio: 16 / 9; overflow: hidden; background: var(--color-paper-2); text-decoration: none; transition: transform var(--dur-short) var(--ease-out); }
+.vignette img { width: 100%; height: 100%; object-fit: cover; opacity: 0.55; transition: opacity var(--dur-short) var(--ease-out); }
+.vignette span { position: absolute; inset: auto 0 0; padding: var(--space-lg) var(--space-sm) var(--space-xs); background: linear-gradient(0deg, var(--color-paper), transparent); font-family: var(--font-display); font-size: var(--text-lg); font-weight: 800; line-height: 1; text-transform: uppercase; white-space: nowrap; }
+.vignette::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 1px var(--color-rule); }
+.vignette[aria-current="true"] { transform: translateY(calc(-1 * var(--space-sm))); }
+.vignette[aria-current="true"] img { opacity: 1; }
+.vignette[aria-current="true"]::after { box-shadow: inset 0 0 0 4px var(--jeu); }
+.vignette:hover img { opacity: 1; }
+.vignette:active { transform: translateY(0); }
+.vignette:focus-visible { outline: 3px solid var(--color-ink); outline-offset: 2px; }
+.vignette--bientot { display: grid; place-content: center; justify-items: center; gap: var(--space-2xs); background: color-mix(in oklab, var(--color-paper) 70%, transparent); color: var(--color-muted); }
+.vignette--bientot span { position: static; padding: 0; background: none; }
+.vignette--bientot small { font-size: var(--text-sm); }
+.vignette--bientot::after { box-shadow: none; border: 2px dashed var(--color-rule); }
+
+/* La scène 3D passe devant tout et laisse passer les clics. */
+.scene { position: absolute; top: 0; left: 0; z-index: var(--z-raised); pointer-events: none; opacity: 0; }
+
+/* ---- écrans étroits : la scène au-dessus, la fiche dessous ------------ */
+@media (max-width: 60rem) {
+  .console {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(7rem, 1fr) auto auto;
+    grid-template-areas: "barre" "cible" "fiches" "rail";
+    min-height: 40rem;
+  }
+  .fonds::after {
+    background:
+      linear-gradient(0deg, var(--color-paper) 39%, color-mix(in oklab, var(--color-paper) 55%, transparent) 50%, transparent 68%),
+      linear-gradient(180deg, color-mix(in oklab, var(--color-paper) 72%, transparent), transparent 18%);
+  }
+  /* la capture occupe le haut de l'écran, là où l'objet prend son départ */
+  .fond img { height: 62%; }
+  .fiche { gap: var(--space-xs); }
+  .titre img { max-height: 5.5rem; max-width: 80%; }
+  .titre--pixel { font-size: 2rem; }
+  .accroche { font-size: var(--text-xl); }
+  .chiffres { gap: var(--space-xs) var(--space-lg); }
+  .chiffres dd { font-size: var(--text-2xl); }
+  .jouer { min-height: 52px; font-size: var(--text-2xl); }
+  .rail { gap: var(--space-xs); padding-top: var(--space-md); scroll-snap-type: x proximity; }
+  .vignette { flex: 0 0 8.5rem; min-width: 0; scroll-snap-align: center; }
+  .vignette span { font-size: var(--text-md); }
+  .marque { font-size: var(--text-2xl); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fiche > * { animation: none; }
+  .fond, .fond .flou, .jouer, .vignette, .vignette img, .marque span:last-child { transition: none; }
+  .jouer:hover, .jouer:active { transform: none; }
+}
