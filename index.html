@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Club Club : des petits jeux de navigateur</title>
+  <title>Club Hub : des petits jeux de navigateur</title>
   <meta name="description" content="Les jeux « club » : de petits jeux gratuits dans le navigateur, au code public, faits pour tester des idées.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,7 +16,7 @@
 
   <header class="barre">
     <div class="barre__ligne container">
-      <a class="marque" href="#accueil" aria-label="Club Club, haut de page"><span>Club</span> <span>Club</span></a>
+      <a class="marque" href="#accueil" aria-label="Club Hub, haut de page"><span>Club</span> <span>Hub</span></a>
       <nav class="barre__liens" aria-label="Sections">
         <a href="#jeux">Les jeux</a>
         <a href="#amis">Entre amis</a>
@@ -50,6 +50,7 @@
           <button type="button" data-choix="moto" aria-pressed="false">Moto Club</button>
           <button type="button" data-choix="chantier" aria-pressed="false">Chantier Orbital</button>
           <button type="button" data-choix="volley" aria-pressed="false">Volley Club</button>
+          <button type="button" data-choix="tanks" aria-pressed="false">Tanks!</button>
           <button type="button" class="selecteur__arret" data-arret>Pause</button>
         </div>
       </div>
@@ -70,6 +71,7 @@
             <img data-pour="moto" src="images/moto-club.jpg" width="1920" height="1200" alt="" loading="lazy">
             <img data-pour="chantier" src="images/chantier-orbital.jpg" width="1920" height="1200" alt="" loading="lazy">
             <img data-pour="volley" src="images/volley-club.jpg" width="1920" height="1200" alt="" loading="lazy">
+            <img data-pour="tanks" src="images/tanks.jpg" width="1920" height="1200" alt="" loading="lazy">
           </div>
           <canvas id="piste" aria-hidden="true"></canvas>
           <button type="button" class="pistes__arret" data-arret>Pause</button>
@@ -139,6 +141,19 @@
             </div>
           </div>
         </article>
+
+        <article class="chapitre" id="jeu-tanks" data-jeu="tanks">
+          <div class="chapitre__corps container">
+            <h3 class="titre"><img src="images/logo-tanks.png" width="565" height="107" alt="Tanks!"></h3>
+            <p class="idee">Jouer à quatre en ligne sans serveur de jeu, ça tient ?</p>
+            <p class="detail">Un hommage non officiel au mini-jeu de Wii Play, de navigateur à navigateur.</p>
+            <img class="chapitre__capture" src="images/tanks.jpg" width="1920" height="1200" alt="Capture de Tanks!" loading="lazy">
+            <div class="actions">
+              <a class="jouer" href="https://tonoplas909.github.io/tanks/"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>Jouer</a>
+              <a class="discret" href="https://github.com/Tonoplas909/tanks">Lire le code</a>
+            </div>
+          </div>
+        </article>
       </div>
     </section>
 
@@ -146,10 +161,14 @@
     <section class="amis" id="amis" aria-labelledby="titre-amis">
       <div class="container">
         <div class="amis__tete">
-          <h2 id="titre-amis">Défie tes amis</h2>
-          <p class="lead">Pas de partie en direct pour l’instant : on se mesure au score.</p>
+          <h2 id="titre-amis">Joue avec tes amis</h2>
+          <p class="lead">En direct dans la même partie, ou chacun son tour au score.</p>
         </div>
         <ul class="rangs">
+          <li>
+            <h3>Tanks! à quatre</h3>
+            <p>Crée une partie et donne le code de 5 lettres : en coopération ou chacun pour soi.</p>
+          </li>
           <li>
             <h3>Le défi du jour</h3>
             <p>Drift Club et Rallye Club tirent un parcours de la date : le même pour tout le monde.</p>
@@ -175,6 +194,7 @@
           <div class="fond" data-pour="moto"><img src="images/moto-club.jpg" width="1920" height="1200" alt="" loading="lazy"><img class="flou" src="images/moto-club.jpg" width="1920" height="1200" alt="" loading="lazy"></div>
           <div class="fond" data-pour="chantier"><img src="images/chantier-orbital.jpg" width="1920" height="1200" alt="" loading="lazy"><img class="flou" src="images/chantier-orbital.jpg" width="1920" height="1200" alt="" loading="lazy"></div>
           <div class="fond" data-pour="volley"><img src="images/volley-club.jpg" width="1920" height="1200" alt="" loading="lazy"><img class="flou" src="images/volley-club.jpg" width="1920" height="1200" alt="" loading="lazy"></div>
+          <div class="fond" data-pour="tanks"><img src="images/tanks.jpg" width="1920" height="1200" alt="" loading="lazy"><img class="flou" src="images/tanks.jpg" width="1920" height="1200" alt="" loading="lazy"></div>
         </div>
 
         <div class="console__tete">
@@ -231,6 +251,17 @@
             </dl>
             <a class="jouer" href="https://tonoplas909.github.io/volley-club/"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>Jouer</a>
           </section>
+
+          <section class="fiche" data-pour="tanks" aria-label="Tanks!">
+            <h3 class="titre"><img src="images/logo-tanks.png" width="565" height="107" alt="Tanks!"></h3>
+            <p class="accroche">Vise, fais rebondir tes obus et pose des mines.</p>
+            <dl class="chiffres">
+              <div><dt>missions</dt><dd>20</dd></div>
+              <div><dt>joueurs en ligne</dt><dd>4</dd></div>
+              <div><dt>types de chars ennemis</dt><dd>9</dd></div>
+            </dl>
+            <a class="jouer" href="https://tonoplas909.github.io/tanks/"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>Jouer</a>
+          </section>
         </div>
 
         <div class="cible" id="cible" aria-hidden="true"></div>
@@ -241,6 +272,7 @@
           <a class="vignette" href="https://tonoplas909.github.io/moto-club/" data-modele="moto"><img src="images/moto-club.jpg" width="1920" height="1200" alt="" loading="lazy"><span>Moto Club</span></a>
           <a class="vignette" href="https://tonoplas909.github.io/factory-club/" data-modele="chantier"><img src="images/chantier-orbital.jpg" width="1920" height="1200" alt="" loading="lazy"><span>Chantier Orbital</span></a>
           <a class="vignette" href="https://tonoplas909.github.io/volley-club/" data-modele="volley"><img src="images/volley-club.jpg" width="1920" height="1200" alt="" loading="lazy"><span>Volley Club</span></a>
+          <a class="vignette" href="https://tonoplas909.github.io/tanks/" data-modele="tanks"><img src="images/tanks.jpg" width="1920" height="1200" alt="" loading="lazy"><span>Tanks!</span></a>
         </nav>
       </div>
     </section>
@@ -259,6 +291,7 @@
             <tr><th scope="row">Moto Club</th><td>JavaScript et Three.js</td><td><a href="https://github.com/Tonoplas909/moto-club">moto-club</a></td></tr>
             <tr><th scope="row">Chantier Orbital</th><td>JavaScript et Canvas 2D, sans dépendance</td><td><a href="https://github.com/Tonoplas909/factory-club">factory-club</a></td></tr>
             <tr><th scope="row">Volley Club</th><td>TypeScript, Vite et Three.js</td><td><a href="https://github.com/Tonoplas909/volley-club">volley-club</a></td></tr>
+            <tr><th scope="row">Tanks!</th><td>JavaScript, Canvas 2D et WebRTC</td><td><a href="https://github.com/Tonoplas909/tanks">tanks</a></td></tr>
           </tbody>
         </table>
       </div>
@@ -267,13 +300,13 @@
 
   <footer class="pied">
     <div class="container">
-      <p class="pied__marque">Club Club</p>
+      <p class="pied__marque">Club Hub</p>
       <nav aria-label="Pied de page">
         <a href="#jeux">Les jeux</a>
         <a href="#jouer">Le launcher</a>
         <a href="https://github.com/Tonoplas909/club-club">Code de cette page</a>
       </nav>
-      <p class="pied__mention">Les modèles 3D viennent du code des jeux et s’affichent avec Three.js (licence MIT).</p>
+      <p class="pied__mention">Les modèles 3D viennent des jeux et s’affichent avec Three.js (licence MIT). Tanks! est un projet de fan non officiel, inspiré de Wii Play (Nintendo).</p>
     </div>
   </footer>
 

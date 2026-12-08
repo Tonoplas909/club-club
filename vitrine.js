@@ -3,7 +3,7 @@ import { chargerModeles, melange, doux, borne } from './modeles.js';
 
 const TOUR = Math.PI * 2;
 // Le trois quarts qui montre le mieux chaque objet.
-const LACETS = { drift: 0.75, rallye: -0.7, moto: 1.15, chantier: Math.PI / 4 + 0.25, volley: -0.6 };
+const LACETS = { drift: 0.75, rallye: -0.7, moto: 1.15, chantier: Math.PI / 4 + 0.25, volley: -0.6, tanks: 0.7 };
 
 // Les couleurs des jeux restent dans tokens.css : on les relit en RVB pour la 3D.
 function teinteDe(THREE, nom) {
@@ -103,7 +103,7 @@ function diorama({ THREE, ile, creer }, nom, poserOmbre) {
 }
 
 // =====================================================================
-// Le manège : les cinq jeux tournent en rond, celui de devant est choisi.
+// Le manège : les jeux tournent en rond, celui de devant est choisi.
 // =====================================================================
 export async function creerManege(canvas, noms, calme, { surChoix, surOuverture }) {
   const modeles = await chargerModeles();

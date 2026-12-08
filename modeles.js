@@ -1,4 +1,4 @@
-// Les cinq objets 3D, partagés par la vitrine (manège, chapitres) et le launcher.
+// Les objets 3D des jeux, partagés par la vitrine (manège, chapitres) et le launcher.
 // Chaque fabrique rend un objet neuf : { objet, eclats, sol, vivre(t, p) }.
 // « avant » = +z, la plus grande largeur au sol vaut 1, « sol » est la hauteur du plancher.
 
@@ -93,7 +93,7 @@ function atelier({ THREE, RoomEnvironment, driftCar, rallyeCar, motoBike, volley
     return mesh;
   }
 
-  // ---- les cinq objets ---------------------------------------------------
+  // ---- les objets des jeux ----------------------------------------------
   const FABRIQUES = {
     drift() {
       const { cale, hauteur } = normaliser(driftCar());
@@ -225,10 +225,118 @@ function atelier({ THREE, RoomEnvironment, driftCar, rallyeCar, motoBike, volley
         },
       };
     },
+    // Tanks! est dessiné en 2D : le char reprend les mesures et les couleurs
+    // de drawTankShape (en pixels du jeu), avec des hauteurs ajoutées ici.
+    tanks() {
+      const char = new THREE.Group();
+      // Une chenille, vue de côté : deux lignes droites et deux demi-cercles autour des roues d'extrémité.
+      const AXE = 13.5; // les roues d'extrémité sont à ± AXE
+      const RAYON = 4.4;
+      const CENTRE = 5.1; // hauteur des essieux
+      const DROIT = 2 * AXE;
+      const COURBE = Math.PI * RAYON;
+      const TOUR_COMPLET = 2 * (DROIT + COURBE);
+      const PATINS = 24;
+      // place un patin à l'abscisse s de la boucle : dessus vers l'avant, dessous vers l'arrière
+      function poser(patin, s) {
+        let y;
+        let z;
+        let angle;
+        if (s < DROIT) {
+          [y, z, angle] = [CENTRE + RAYON, -AXE + s, 0];
+        } else if (s < DROIT + COURBE) {
+          angle = (s - DROIT) / RAYON;
+          [y, z] = [CENTRE + RAYON * Math.cos(angle), AXE + RAYON * Math.sin(angle)];
+        } else if (s < 2 * DROIT + COURBE) {
+          [y, z, angle] = [CENTRE - RAYON, AXE - (s - DROIT - COURBE), Math.PI];
+        } else {
+          angle = Math.PI + (s - 2 * DROIT - COURBE) / RAYON;
+          [y, z] = [CENTRE + RAYON * Math.cos(angle), -AXE + RAYON * Math.sin(angle)];
+        }
+        patin.position.set(patin.position.x, y, z);
+        patin.rotation.x = angle;
+      }
+
+      const patins = [];
+      const roues = [];
+      const jante = new THREE.CylinderGeometry(3.7, 3.7, 6.4, 16).rotateZ(Math.PI / 2);
+      const gomme = new THREE.MeshLambertMaterial({ color: 0x555d70 });
+      for (const x of [-12.5, 12.5]) {
+        for (let i = 0; i < PATINS; i++) {
+          // un patin sur deux plus clair, pour qu'on lise le défilement
+          const patin = bloc(9, 1.4, 2.6, i % 2 ? 0x23262f : 0x484f60, x, 0, 0);
+          patins.push({ patin, depart: (i / PATINS) * TOUR_COMPLET });
+          char.add(patin);
+        }
+        for (const z of [-AXE, -AXE / 3, AXE / 3, AXE]) {
+          // le rayon en travers rend la rotation visible
+          const roue = new THREE.Group().add(new THREE.Mesh(jante, gomme), bloc(7.2, 1.3, 5.6, 0xb8c0d4));
+          roue.position.set(x, CENTRE, z);
+          roues.push(roue);
+          char.add(roue);
+        }
+      }
+      let parcouru = 0;
+      let avant = 0;
+      function rouler(d) {
+        for (const { patin, depart } of patins) poser(patin, (depart + d) % TOUR_COMPLET);
+        for (const roue of roues) roue.rotation.x = d / RAYON;
+      }
+      rouler(0);
+
+      // la caisse passe entre les chenilles, son pont les recouvre
+      char.add(bloc(15.4, 6, 30, 0x2f6fd6, 0, 7.8, 0), bloc(21, 3.7, 30, 0x2f6fd6, 0, 12.65, 0));
+
+      const tourelle = new THREE.Group();
+      tourelle.position.y = 14.5;
+      const dome = new THREE.Mesh(new THREE.CylinderGeometry(8, 9.5, 8, 16), new THREE.MeshLambertMaterial({ color: 0x2f6fd6 }));
+      dome.position.y = 4;
+      const trappe = new THREE.Mesh(new THREE.CylinderGeometry(3, 3, 1.2, 16), new THREE.MeshLambertMaterial({ color: 0xf2f4fa }));
+      trappe.position.y = 8.4;
+      const fut = (rayon, longueur, z) => {
+        const mesh = new THREE.Mesh(new THREE.CylinderGeometry(rayon, rayon, longueur, 12), new THREE.MeshLambertMaterial({ color: 0x173f86 }));
+        mesh.rotation.x = Math.PI / 2;
+        mesh.position.set(0, 4, z);
+        return mesh;
+      };
+      const canon = new THREE.Group().add(fut(3.4, 18, 14), fut(4.6, 6, 22.5));
+      const obus = new THREE.Mesh(new THREE.SphereGeometry(3, 10, 8), new THREE.MeshLambertMaterial({ color: 0xfff2dd, emissive: 0x7a5a20 }));
+      const fumee = eclats({
+        nombre: 18, geometrie: new THREE.IcosahedronGeometry(1, 0), couleurs: [0xffd37f, 0xff9a3c, 0xe9e7e0], duree: 0.6,
+        naissance: (r) => [r(-2, 2), 4 + r(-2, 2), 27],
+        vitesse: (r) => [r(-14, 14), r(-4, 16), r(4, 28)],
+        taille: (t) => 0.6 + Math.sin(t * Math.PI) * 2.2,
+      });
+      tourelle.add(dome, trappe, canon, obus);
+      // la fumée suit la tourelle, mais reste à part pour pouvoir être masquée
+      const bouche = new THREE.Group().add(fumee.groupe);
+      bouche.position.y = tourelle.position.y;
+      char.add(tourelle);
+
+      const echelle = 1 / 43.5; // du bout des chenilles au bout du canon
+      const interieur = new THREE.Group().add(char, bouche);
+      interieur.scale.setScalar(echelle);
+      interieur.position.set(0, -0.26, -3.75 * echelle);
+      return {
+        objet: new THREE.Group().add(interieur), eclats: { groupe: bouche, avancer: fumee.avancer }, sol: -0.26,
+        vivre(t, p) {
+          const c = (t / 1.6) % 1; // un tir toutes les 1,6 s
+          tourelle.rotation.y = Math.sin(t * 0.9) * 0.7 * p;
+          bouche.rotation.y = tourelle.rotation.y;
+          canon.position.z = -4 * Math.max(0, 1 - c / 0.2) * p; // le recul
+          obus.position.set(0, 4, 26 + c * 90);
+          obus.visible = p > 0.5 && c < 0.45;
+          // on additionne le chemin parcouru : l'allure suit p sans faire sauter les patins
+          parcouru += Math.min(0.1, Math.max(0, t - avant)) * 20 * p;
+          avant = t;
+          rouler(parcouru);
+        },
+      };
+    },
   };
 
   // ---- le bout de terrain de chaque jeu, sous son objet -------------------
-  const SOLS = { drift: 0x2b2d36, rallye: 0x7a5a3c, moto: 0x34353d, chantier: 0x23242c, volley: 0xdcb362 };
+  const SOLS = { drift: 0x2b2d36, rallye: 0x7a5a3c, moto: 0x34353d, chantier: 0x23242c, volley: 0xdcb362, tanks: 0xd9d5cc };
   const bloc = (l, h, p, couleur, x = 0, y = 0, z = 0) => {
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(l, h, p), new THREE.MeshLambertMaterial({ color: couleur }));
     mesh.position.set(x, y, z);

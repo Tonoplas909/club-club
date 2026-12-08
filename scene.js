@@ -27,6 +27,11 @@ const POSES = {
     depart: { u: 0.5, v: 0.59, taille: 0.25, lacet: Math.PI, tangage: 0.3 },
     arrivee: { taille: 0.6, haut: 1.5, dy: 0.08, lacet: -0.95, tangage: 0.12 },
   },
+  tanks: {
+    // dans la capture vue de dessus, le char bleu regarde vers la droite
+    depart: { u: 0.186, v: 0.5, taille: 0.04, lacet: Math.PI / 2, tangage: 1.45 },
+    arrivee: { taille: 0.62, dy: 0.04, lacet: 0.8, tangage: 0.3 },
+  },
 };
 const FORMAT = 1.6; // largeur / hauteur des captures
 

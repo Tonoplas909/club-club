@@ -1,10 +1,10 @@
-# Club Club
+# Club Hub
 
 La vitrine et le launcher des jeux « club », de petits jeux jouables dans le navigateur.
 
 La page enchaîne :
 
-1. un manège 3D où tournent les cinq jeux (glisser, toucher un objet ou les boutons) ;
+1. un manège 3D où tournent les jeux (glisser, toucher un objet ou les boutons) ;
 2. un chapitre par jeu, où le défilement fait tourner et agir son objet ;
 3. les façons de se mesurer entre amis ;
 4. le launcher, façon console : le jeu choisi occupe tout l’écran, et en restant dessus son véhicule sort de l’image en 3D ;
@@ -44,6 +44,8 @@ Les modèles viennent du code des jeux. À relancer seulement si un véhicule ch
 ```powershell
 node tools/build-models.mjs
 ```
+
+Le char de Tanks! (jeu en 2D) n’est pas extrait : il est modélisé dans `modeles.js` d’après son dessin.
 
 Il faut `drift_club` (avec `npm install`), `rallye-club`, `moto-club`, `volley-club` (avec `npm install`) et `factory-club` clonés à côté de ce dossier, ou indiqués par `DRIFT_DIR`, `RALLYE_DIR`, `MOTO_DIR`, `VOLLEY_DIR` et `FACTORY_DIR`.
 

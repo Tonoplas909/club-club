@@ -19,6 +19,6 @@
   --shadow-card: none;
   --tracking-display: -0.005em;
   --font-pixel: "Pixelify Sans", ui-monospace, monospace;
-  --color-drift: oklch(73% 0.18 52); --color-rallye: oklch(84% 0.17 85); --color-moto: oklch(67% 0.2 24); --color-chantier: oklch(84% 0.09 210); --color-chantier-or: oklch(89% 0.11 82); --color-volley: oklch(68% 0.17 255);
+  --color-drift: oklch(73% 0.18 52); --color-rallye: oklch(84% 0.17 85); --color-moto: oklch(67% 0.2 24); --color-chantier: oklch(84% 0.09 210); --color-chantier-or: oklch(89% 0.11 82); --color-volley: oklch(68% 0.17 255); --color-tanks: oklch(76% 0.17 148);
   --color-on-jeu: oklch(15% 0.02 260); --display-weight: 800;
 }
