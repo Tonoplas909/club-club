@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Club Club</title>
-  <meta name="description" content="Tous les jeux « club » jouables dans le navigateur, au même endroit.">
+  <title>Club Club : des petits jeux de navigateur</title>
+  <meta name="description" content="Les jeux « club » : de petits jeux gratuits dans le navigateur, au code public, faits pour tester des idées.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,81 +12,270 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="console" id="console" data-actif="drift">
-    <div class="fonds" aria-hidden="true">
-      <div class="fond" data-pour="drift"><img src="images/drift-club.jpg" alt="" fetchpriority="high"><img class="flou" src="images/drift-club.jpg" alt=""></div>
-      <div class="fond" data-pour="rallye"><img src="images/rallye-club.jpg" alt=""><img class="flou" src="images/rallye-club.jpg" alt=""></div>
-      <div class="fond" data-pour="moto"><img src="images/moto-club.jpg" alt=""><img class="flou" src="images/moto-club.jpg" alt=""></div>
-      <div class="fond" data-pour="chantier"><img src="images/chantier-orbital.jpg" alt=""><img class="flou" src="images/chantier-orbital.jpg" alt=""></div>
-      <div class="fond" data-pour="volley"><img src="images/volley-club.jpg" alt=""><img class="flou" src="images/volley-club.jpg" alt=""></div>
+  <a class="evitement" href="#contenu">Aller au contenu</a>
+
+  <header class="barre">
+    <div class="barre__ligne container">
+      <a class="marque" href="#accueil" aria-label="Club Club, haut de page"><span>Club</span> <span>Club</span></a>
+      <nav class="barre__liens" aria-label="Sections">
+        <a href="#jeux">Les jeux</a>
+        <a href="#amis">Entre amis</a>
+        <a href="#code">Le code</a>
+      </nav>
+      <a class="barre__jouer" href="#jouer">Jouer</a>
     </div>
+  </header>
 
-    <header class="barre">
-      <h1 class="marque"><span>Club</span> <span>Club</span></h1>
-      <time class="heure" id="heure"></time>
-    </header>
+  <main id="contenu">
+    <!-- 1. Ouverture : le manège -->
+    <section class="accueil" id="accueil" data-actif="drift" aria-labelledby="titre-accueil">
+      <div class="accueil__grille container">
+        <div class="accueil__texte">
+          <h1 id="titre-accueil">Des petits jeux pour tester des idées</h1>
+          <p class="lead">Dans ton navigateur, au code public, parfois à partager entre amis.</p>
+          <div class="actions">
+            <a class="jouer" href="#jouer"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>Jouer</a>
+            <a class="discret" href="#code">Voir le code</a>
+          </div>
+        </div>
 
-    <main class="fiches">
-      <section class="fiche" data-pour="drift" aria-label="Drift Club">
-        <h2 class="titre"><img src="images/logo-drift-club.png" alt="Drift Club"></h2>
-        <p class="accroche">Enchaîne les drifts sur les routes de montagne, jusqu’à l’arrivée.</p>
-        <dl class="chiffres">
-          <div><dt>niveaux</dt><dd>50</dd></div>
-          <div><dt>véhicules</dt><dd>9</dd></div>
-          <div><dt>modes de conduite</dt><dd>3</dd></div>
-        </dl>
-        <a class="jouer" href="https://tonoplas909.github.io/drift-club/"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>Jouer</a>
-      </section>
+        <div class="accueil__scene" data-retient>
+          <canvas id="manege" aria-hidden="true"></canvas>
+          <img class="accueil__repli" src="images/drift-club.jpg" width="1920" height="1200" alt="Une voiture en plein drift sur une route de montagne dans Drift Club" fetchpriority="high">
+        </div>
 
-      <section class="fiche" data-pour="rallye" aria-label="Rallye Club">
-        <h2 class="titre"><img src="images/logo-rallye-club.png" alt="Rallye Club"></h2>
-        <p class="accroche">Seul contre le chrono, le copilote annonce les virages.</p>
-        <dl class="chiffres">
-          <div><dt>spéciales</dt><dd>11</dd></div>
-          <div><dt>voitures</dt><dd>9</dd></div>
-          <div><dt>rallyes en carrière</dt><dd>9</dd></div>
-        </dl>
-        <a class="jouer" href="https://tonoplas909.github.io/rallye-club/"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>Jouer</a>
-      </section>
+        <div class="selecteur" data-retient role="group" aria-label="Faire tourner le manège">
+          <button type="button" data-choix="drift" aria-pressed="true">Drift Club</button>
+          <button type="button" data-choix="rallye" aria-pressed="false">Rallye Club</button>
+          <button type="button" data-choix="moto" aria-pressed="false">Moto Club</button>
+          <button type="button" data-choix="chantier" aria-pressed="false">Chantier Orbital</button>
+          <button type="button" data-choix="volley" aria-pressed="false">Volley Club</button>
+          <button type="button" class="selecteur__arret" data-arret>Pause</button>
+        </div>
+      </div>
+    </section>
 
-      <section class="fiche" data-pour="moto" aria-label="Moto Club">
-        <h2 class="titre"><img src="images/logo-moto-club.png" alt="Moto Club"></h2>
-        <p class="accroche">Lève la roue. Tiens-la. Le plus loin possible.</p>
-        <p class="detail">Au clavier, à la souris ou au doigt.</p>
-        <a class="jouer" href="https://tonoplas909.github.io/moto-club/"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>Jouer</a>
-      </section>
+    <!-- 2. Les jeux, un chapitre chacun -->
+    <section class="jeux" id="jeux" data-actif="drift" aria-labelledby="titre-jeux">
+      <div class="jeux__tete container">
+        <h2 id="titre-jeux">Chaque jeu essaie une idée</h2>
+        <p class="lead">Fais défiler : les véhicules tournent, sautent et décollent.</p>
+      </div>
 
-      <section class="fiche" data-pour="chantier" aria-label="Chantier Orbital">
-        <h2 class="titre titre--pixel">Chantier<br>Orbital</h2>
-        <p class="accroche">Monte une usine case par case et assemble ta station.</p>
-        <dl class="chiffres">
-          <div><dt>mondes</dt><dd>3</dd></div>
-          <div><dt>étapes sur Terre</dt><dd>16</dd></div>
-        </dl>
-        <a class="jouer" href="https://tonoplas909.github.io/factory-club/"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>Jouer</a>
-      </section>
+      <div class="pistes">
+        <div class="pistes__scene">
+          <div class="decors" aria-hidden="true">
+            <img data-pour="drift" src="images/drift-club.jpg" width="1920" height="1200" alt="" loading="lazy">
+            <img data-pour="rallye" src="images/rallye-club.jpg" width="1920" height="1200" alt="" loading="lazy">
+            <img data-pour="moto" src="images/moto-club.jpg" width="1920" height="1200" alt="" loading="lazy">
+            <img data-pour="chantier" src="images/chantier-orbital.jpg" width="1920" height="1200" alt="" loading="lazy">
+            <img data-pour="volley" src="images/volley-club.jpg" width="1920" height="1200" alt="" loading="lazy">
+          </div>
+          <canvas id="piste" aria-hidden="true"></canvas>
+          <button type="button" class="pistes__arret" data-arret>Pause</button>
+        </div>
 
-      <section class="fiche" data-pour="volley" aria-label="Volley Club">
-        <h2 class="titre"><img src="images/logo-volley-club.png" alt="Volley Club"></h2>
-        <p class="accroche">Place-toi, réceptionne, passe et smashe au bon moment.</p>
-        <dl class="chiffres">
-          <div><dt>niveaux de difficulté</dt><dd>3</dd></div>
-          <div><dt>tailles d’équipe</dt><dd>2</dd></div>
-        </dl>
-        <a class="jouer" href="https://tonoplas909.github.io/volley-club/"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>Jouer</a>
-      </section>
-    </main>
+        <article class="chapitre" id="jeu-drift" data-jeu="drift">
+          <div class="chapitre__corps container">
+            <h3 class="titre"><img src="images/logo-drift-club.png" width="841" height="195" alt="Drift Club"></h3>
+            <p class="idee">Et si un niveau entier tenait dans un lien ?</p>
+            <p class="detail">Un éditeur de routes, un partage sans compte et un moteur au son simulé.</p>
+            <img class="chapitre__capture" src="images/drift-club.jpg" width="1920" height="1200" alt="Capture de Drift Club" loading="lazy">
+            <div class="actions">
+              <a class="jouer" href="https://tonoplas909.github.io/drift-club/"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>Jouer</a>
+              <a class="discret" href="https://github.com/Tonoplas909/drift-club">Lire le code</a>
+            </div>
+          </div>
+        </article>
 
-    <div class="cible" id="cible" aria-hidden="true"></div>
+        <article class="chapitre" id="jeu-rallye" data-jeu="rallye">
+          <div class="chapitre__corps container">
+            <h3 class="titre"><img src="images/logo-rallye-club.png" width="649" height="249" alt="Rallye Club"></h3>
+            <p class="idee">Peut-on piloter à l’oreille, guidé par un copilote ?</p>
+            <p class="detail">Les spéciales sont générées par le code, avec le même tracé à chaque essai.</p>
+            <img class="chapitre__capture" src="images/rallye-club.jpg" width="1920" height="1200" alt="Capture de Rallye Club" loading="lazy">
+            <div class="actions">
+              <a class="jouer" href="https://tonoplas909.github.io/rallye-club/"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>Jouer</a>
+              <a class="discret" href="https://github.com/Tonoplas909/rallye-club">Lire le code</a>
+            </div>
+          </div>
+        </article>
 
-    <nav class="rail" aria-label="Choisir un jeu">
-      <a class="vignette" href="https://tonoplas909.github.io/drift-club/" data-modele="drift" aria-current="true"><img src="images/drift-club.jpg" alt=""><span>Drift Club</span></a>
-      <a class="vignette" href="https://tonoplas909.github.io/rallye-club/" data-modele="rallye"><img src="images/rallye-club.jpg" alt=""><span>Rallye Club</span></a>
-      <a class="vignette" href="https://tonoplas909.github.io/moto-club/" data-modele="moto"><img src="images/moto-club.jpg" alt=""><span>Moto Club</span></a>
-      <a class="vignette" href="https://tonoplas909.github.io/factory-club/" data-modele="chantier"><img src="images/chantier-orbital.jpg" alt=""><span>Chantier Orbital</span></a>
-      <a class="vignette" href="https://tonoplas909.github.io/volley-club/" data-modele="volley"><img src="images/volley-club.jpg" alt=""><span>Volley Club</span></a>
-    </nav>
-  </div>
+        <article class="chapitre" id="jeu-moto" data-jeu="moto">
+          <div class="chapitre__corps container">
+            <h3 class="titre"><img src="images/logo-moto-club.png" width="373" height="236" alt="Moto Club"></h3>
+            <p class="idee">Un jeu entier pour un seul geste : lever la roue.</p>
+            <p class="detail">Tu doses les gaz et le frein. Trop haut, c’est le looping.</p>
+            <img class="chapitre__capture" src="images/moto-club.jpg" width="1920" height="1200" alt="Capture de Moto Club" loading="lazy">
+            <div class="actions">
+              <a class="jouer" href="https://tonoplas909.github.io/moto-club/"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>Jouer</a>
+              <a class="discret" href="https://github.com/Tonoplas909/moto-club">Lire le code</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="chapitre" id="jeu-chantier" data-jeu="chantier">
+          <div class="chapitre__corps container">
+            <h3 class="titre titre--pixel">Chantier<br>Orbital</h3>
+            <p class="idee">Sans chrono ni échec, construire suffit-il à s’amuser ?</p>
+            <p class="detail">Une usine case par case, en pixel art entièrement dessiné par le code.</p>
+            <img class="chapitre__capture" src="images/chantier-orbital.jpg" width="1920" height="1200" alt="Capture de Chantier Orbital" loading="lazy">
+            <div class="actions">
+              <a class="jouer" href="https://tonoplas909.github.io/factory-club/"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>Jouer</a>
+              <a class="discret" href="https://github.com/Tonoplas909/factory-club">Lire le code</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="chapitre" id="jeu-volley" data-jeu="volley">
+          <div class="chapitre__corps container">
+            <h3 class="titre"><img src="images/logo-volley-club.png" width="745" height="154" alt="Volley Club"></h3>
+            <p class="idee">Un sport d’équipe où tu ne tiens qu’un seul joueur.</p>
+            <p class="detail">Placement, réception, smash : à 2 contre 2 ou 3 contre 3, avec l’IA.</p>
+            <img class="chapitre__capture" src="images/volley-club.jpg" width="1920" height="1200" alt="Capture de Volley Club" loading="lazy">
+            <div class="actions">
+              <a class="jouer" href="https://tonoplas909.github.io/volley-club/"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>Jouer</a>
+              <a class="discret" href="https://github.com/Tonoplas909/volley-club">Lire le code</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 3. Entre amis -->
+    <section class="amis" id="amis" aria-labelledby="titre-amis">
+      <div class="container">
+        <div class="amis__tete">
+          <h2 id="titre-amis">Défie tes amis</h2>
+          <p class="lead">Pas de partie en direct pour l’instant : on se mesure au score.</p>
+        </div>
+        <ul class="rangs">
+          <li>
+            <h3>Le défi du jour</h3>
+            <p>Drift Club et Rallye Club tirent un parcours de la date : le même pour tout le monde.</p>
+          </li>
+          <li>
+            <h3>Ta route dans un lien</h3>
+            <p>Dessine un niveau dans Drift Club et envoie le lien. Aucun compte à créer.</p>
+          </li>
+          <li>
+            <h3>Le classement</h3>
+            <p>Avec un pseudo, Drift Club range les meilleurs scores de chaque niveau.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 4. Le launcher -->
+    <section class="console" id="jouer" aria-labelledby="titre-jouer">
+      <div class="console__ecran" id="console" data-actif="drift">
+        <div class="fonds" aria-hidden="true">
+          <div class="fond" data-pour="drift"><img src="images/drift-club.jpg" width="1920" height="1200" alt="" loading="lazy"><img class="flou" src="images/drift-club.jpg" width="1920" height="1200" alt="" loading="lazy"></div>
+          <div class="fond" data-pour="rallye"><img src="images/rallye-club.jpg" width="1920" height="1200" alt="" loading="lazy"><img class="flou" src="images/rallye-club.jpg" width="1920" height="1200" alt="" loading="lazy"></div>
+          <div class="fond" data-pour="moto"><img src="images/moto-club.jpg" width="1920" height="1200" alt="" loading="lazy"><img class="flou" src="images/moto-club.jpg" width="1920" height="1200" alt="" loading="lazy"></div>
+          <div class="fond" data-pour="chantier"><img src="images/chantier-orbital.jpg" width="1920" height="1200" alt="" loading="lazy"><img class="flou" src="images/chantier-orbital.jpg" width="1920" height="1200" alt="" loading="lazy"></div>
+          <div class="fond" data-pour="volley"><img src="images/volley-club.jpg" width="1920" height="1200" alt="" loading="lazy"><img class="flou" src="images/volley-club.jpg" width="1920" height="1200" alt="" loading="lazy"></div>
+        </div>
+
+        <div class="console__tete">
+          <h2 id="titre-jouer">Choisis ton jeu</h2>
+          <time class="heure" id="heure"></time>
+        </div>
+
+        <div class="fiches">
+          <section class="fiche" data-pour="drift" aria-label="Drift Club">
+            <h3 class="titre"><img src="images/logo-drift-club.png" width="841" height="195" alt="Drift Club"></h3>
+            <p class="accroche">Enchaîne les drifts sur les routes de montagne, jusqu’à l’arrivée.</p>
+            <dl class="chiffres">
+              <div><dt>niveaux</dt><dd>50</dd></div>
+              <div><dt>véhicules</dt><dd>9</dd></div>
+              <div><dt>modes de conduite</dt><dd>3</dd></div>
+            </dl>
+            <a class="jouer" href="https://tonoplas909.github.io/drift-club/"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>Jouer</a>
+          </section>
+
+          <section class="fiche" data-pour="rallye" aria-label="Rallye Club">
+            <h3 class="titre"><img src="images/logo-rallye-club.png" width="649" height="249" alt="Rallye Club"></h3>
+            <p class="accroche">Seul contre le chrono, le copilote annonce les virages.</p>
+            <dl class="chiffres">
+              <div><dt>spéciales</dt><dd>11</dd></div>
+              <div><dt>voitures</dt><dd>9</dd></div>
+              <div><dt>rallyes en carrière</dt><dd>9</dd></div>
+            </dl>
+            <a class="jouer" href="https://tonoplas909.github.io/rallye-club/"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>Jouer</a>
+          </section>
+
+          <section class="fiche" data-pour="moto" aria-label="Moto Club">
+            <h3 class="titre"><img src="images/logo-moto-club.png" width="373" height="236" alt="Moto Club"></h3>
+            <p class="accroche">Lève la roue. Tiens-la. Le plus loin possible.</p>
+            <p class="detail">Au clavier, à la souris ou au doigt.</p>
+            <a class="jouer" href="https://tonoplas909.github.io/moto-club/"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>Jouer</a>
+          </section>
+
+          <section class="fiche" data-pour="chantier" aria-label="Chantier Orbital">
+            <h3 class="titre titre--pixel">Chantier<br>Orbital</h3>
+            <p class="accroche">Monte une usine case par case et assemble ta station.</p>
+            <dl class="chiffres">
+              <div><dt>mondes</dt><dd>3</dd></div>
+              <div><dt>étapes sur Terre</dt><dd>16</dd></div>
+            </dl>
+            <a class="jouer" href="https://tonoplas909.github.io/factory-club/"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>Jouer</a>
+          </section>
+
+          <section class="fiche" data-pour="volley" aria-label="Volley Club">
+            <h3 class="titre"><img src="images/logo-volley-club.png" width="745" height="154" alt="Volley Club"></h3>
+            <p class="accroche">Place-toi, réceptionne, passe et smashe au bon moment.</p>
+            <dl class="chiffres">
+              <div><dt>niveaux de difficulté</dt><dd>3</dd></div>
+              <div><dt>tailles d’équipe</dt><dd>2</dd></div>
+            </dl>
+            <a class="jouer" href="https://tonoplas909.github.io/volley-club/"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>Jouer</a>
+          </section>
+        </div>
+
+        <div class="cible" id="cible" aria-hidden="true"></div>
+
+        <nav class="rail" aria-label="Choisir un jeu">
+          <a class="vignette" href="https://tonoplas909.github.io/drift-club/" data-modele="drift" aria-current="true"><img src="images/drift-club.jpg" width="1920" height="1200" alt="" loading="lazy"><span>Drift Club</span></a>
+          <a class="vignette" href="https://tonoplas909.github.io/rallye-club/" data-modele="rallye"><img src="images/rallye-club.jpg" width="1920" height="1200" alt="" loading="lazy"><span>Rallye Club</span></a>
+          <a class="vignette" href="https://tonoplas909.github.io/moto-club/" data-modele="moto"><img src="images/moto-club.jpg" width="1920" height="1200" alt="" loading="lazy"><span>Moto Club</span></a>
+          <a class="vignette" href="https://tonoplas909.github.io/factory-club/" data-modele="chantier"><img src="images/chantier-orbital.jpg" width="1920" height="1200" alt="" loading="lazy"><span>Chantier Orbital</span></a>
+          <a class="vignette" href="https://tonoplas909.github.io/volley-club/" data-modele="volley"><img src="images/volley-club.jpg" width="1920" height="1200" alt="" loading="lazy"><span>Volley Club</span></a>
+        </nav>
+      </div>
+    </section>
+
+    <!-- 5. Le code -->
+    <section class="code" id="code" aria-labelledby="titre-code">
+      <div class="container">
+        <h2 id="titre-code">Le code est sur GitHub</h2>
+        <table>
+          <thead>
+            <tr><th scope="col">Jeu</th><th scope="col">Fait avec</th><th scope="col">Dépôt</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Drift Club</th><td>TypeScript et Three.js</td><td><a href="https://github.com/Tonoplas909/drift-club">drift-club</a></td></tr>
+            <tr><th scope="row">Rallye Club</th><td>JavaScript et Three.js</td><td><a href="https://github.com/Tonoplas909/rallye-club">rallye-club</a></td></tr>
+            <tr><th scope="row">Moto Club</th><td>JavaScript et Three.js</td><td><a href="https://github.com/Tonoplas909/moto-club">moto-club</a></td></tr>
+            <tr><th scope="row">Chantier Orbital</th><td>JavaScript et Canvas 2D, sans dépendance</td><td><a href="https://github.com/Tonoplas909/factory-club">factory-club</a></td></tr>
+            <tr><th scope="row">Volley Club</th><td>TypeScript, Vite et Three.js</td><td><a href="https://github.com/Tonoplas909/volley-club">volley-club</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pied">
+    <div class="container">
+      <p class="pied__marque">Club Club</p>
+      <nav aria-label="Pied de page">
+        <a href="#jeux">Les jeux</a>
+        <a href="#jouer">Le launcher</a>
+        <a href="https://github.com/Tonoplas909/club-club">Code de cette page</a>
+      </nav>
+      <p class="pied__mention">Les modèles 3D viennent du code des jeux et s’affichent avec Three.js (licence MIT).</p>
+    </div>
+  </footer>
 
   <script type="module" src="app.js"></script>
 </body>

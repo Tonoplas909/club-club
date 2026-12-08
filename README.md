@@ -1,8 +1,18 @@
 # Club Club
 
-Le launcher des jeux « club » jouables dans le navigateur, façon console : le jeu choisi occupe tout l’écran, et en restant dessus son véhicule sort de l’image en 3D.
+La vitrine et le launcher des jeux « club », de petits jeux jouables dans le navigateur.
 
-Souris : survoler une vignette. Clavier : flèches gauche et droite. Tactile : un toucher choisit, un second lance.
+La page enchaîne :
+
+1. un manège 3D où tournent les cinq jeux (glisser, toucher un objet ou les boutons) ;
+2. un chapitre par jeu, où le défilement fait tourner et agir son objet ;
+3. les façons de se mesurer entre amis ;
+4. le launcher, façon console : le jeu choisi occupe tout l’écran, et en restant dessus son véhicule sort de l’image en 3D ;
+5. les dépôts de code.
+
+Dans le launcher : survoler une vignette à la souris, flèches gauche et droite au clavier ; au tactile, un toucher choisit, un second lance.
+
+Sans script ou sans WebGL, les textes, les captures et les liens restent là.
 
 ## Lancer en local
 
@@ -18,9 +28,14 @@ Puis ouvrir http://localhost:8000.
 
 Pour un identifiant `tennis` par exemple :
 
-1. `index.html` : un `.fond`, une `.fiche` et une `.vignette` (`data-pour` et `data-modele` à l’identifiant), avec une capture 16:10 sans interface dans `images/`.
-2. `styles.css` : ajouter l’identifiant aux sélecteurs `[data-actif="…"]` ; `tokens.css` : sa couleur.
-3. `scene.js` : une fabrique dans `FABRIQUES` et une pose dans `POSES` (obligatoire pour tout jeu ayant une vignette avec `data-modele`).
+1. `index.html`, avec une capture 16:10 sans interface dans `images/` :
+   - ouverture : un bouton `data-choix` ;
+   - chapitres : une image dans `.decors` et un `article.chapitre` (`id="jeu-tennis"`, `data-jeu`) ;
+   - launcher : un `.fond`, une `.fiche` et une `.vignette` (`data-pour` et `data-modele`) ;
+   - code : une ligne du tableau.
+2. `styles.css` : ajouter l’identifiant aux sélecteurs `[data-actif="…"]` et `[data-jeu="…"]` ; `tokens.css` : sa couleur (`--color-tennis`).
+3. `modeles.js` : une fabrique dans `FABRIQUES` et une couleur de sol dans `SOLS`.
+4. `vitrine.js` : son angle dans `LACETS` ; `scene.js` : sa pose dans `POSES`.
 
 ## Régénérer les modèles 3D
 

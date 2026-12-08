@@ -1,40 +1,181 @@
-/* Hallmark · shape: app screen · genre: playful · theme: custom (console launcher, direction chosen by the user)
- * nav: wordmark and clock, a cover rail at the foot · signature: the game's own 3D vehicle leaving its full-screen capture · states: rest, hover, selected, focus, active, popped, no-WebGL
- * contrast: scrim under all text · v2.0.0 */
-/* Hallmark · pre-emit critique: P5 H4 E4 S5 R3 V4 · weakest: R, the user asked for more character, so the logos, colours and blur are deliberate */
+/* Hallmark · shape: Showcase chapters · genre: playful · theme: brand (the launcher's own dark, condensed, one colour per game) · redesign: full
+ * hero: Poster · nav: slab bar, skewed wordmark · footer: mast · job: play · posture: Full palette, a colour names its game
+ * signature: five game vehicles on a turning 3D carousel, then one that the scroll drives · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S5 R3 V4 · weakest: R, the user asked for fancy motion, so it is held to two 3D scenes plus the kept launcher */
+/* Hallmark · finish-review: in-thread · render checked at 375, 1280, 1920 and with scripting off */
+/* Hallmark · dropped "Club Club" as the h1 · the wordmark moved to the nav and footer, the h1 now says what the games are */
 @import url("./tokens.css");
 @import url("./base.css");
 
-.console {
+html { scroll-behavior: smooth; scroll-padding-top: var(--nav-h); }
+
+.evitement { position: absolute; left: var(--space-md); top: calc(-1 * var(--space-4xl)); z-index: var(--z-toast); padding: var(--space-xs) var(--space-md); background: var(--color-ink); color: var(--color-paper); }
+.evitement:focus-visible { top: var(--space-md); }
+
+/* le jeu mis en avant donne sa couleur à la zone qui le porte */
+[data-actif="drift"], [data-jeu="drift"] { --jeu: var(--color-drift); }
+[data-actif="rallye"], [data-jeu="rallye"] { --jeu: var(--color-rallye); }
+[data-actif="moto"], [data-jeu="moto"] { --jeu: var(--color-moto); }
+[data-actif="chantier"], [data-jeu="chantier"] { --jeu: var(--color-chantier); }
+[data-actif="volley"], [data-jeu="volley"] { --jeu: var(--color-volley); }
+
+h1, h2, h3 { text-transform: uppercase; }
+
+/* ---- barre ------------------------------------------------------------ */
+.barre { position: sticky; top: 0; z-index: var(--z-sticky-nav); height: var(--nav-h); background: var(--color-paper-2); }
+.barre__ligne { display: flex; align-items: center; gap: var(--space-lg); height: 100%; }
+.marque { display: flex; align-items: stretch; gap: var(--space-xs); margin-right: auto; font-family: var(--font-display); font-weight: 800; font-size: var(--text-2xl); line-height: 1.02; text-transform: uppercase; text-decoration: none; white-space: nowrap; }
+.marque span { padding: var(--space-2xs) var(--space-xs); }
+.marque span:last-child { background: var(--color-ink); color: var(--color-paper); transform: skewX(-10deg); }
+.barre__liens { display: flex; gap: var(--space-xs); }
+.barre__liens a, .barre__jouer { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--space-sm); text-decoration: none; white-space: nowrap; color: var(--color-ink-2); }
+.barre__jouer { padding: 0 var(--space-md); border: 1px solid var(--color-muted); color: var(--color-ink); }
+.barre__liens a:hover, .barre__jouer:hover { background: var(--color-paper-3); color: var(--color-ink); }
+.barre__liens a:active, .barre__jouer:active { transform: translateY(1px); }
+
+/* ---- commandes : un seul bouton plein, un seul discret ---------------- */
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-md); }
+.jouer {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: 52px;
+  padding: 0 var(--space-2xl) 0 var(--space-xl);
+  background: var(--jeu);
+  color: var(--color-on-jeu);
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 800;
+  line-height: 1.02;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 22px) 100%, 0 100%);
+  transition: transform var(--dur-micro) var(--ease-out), background-color var(--dur-long) var(--ease-out);
+}
+.jouer svg { width: 20px; height: 20px; fill: currentColor; }
+.jouer:hover { transform: translateX(var(--space-2xs)); }
+.jouer:active { transform: translateY(2px); }
+/* le découpage en biais masquerait un contour extérieur */
+.jouer:focus-visible { outline: 3px solid var(--color-on-jeu); outline-offset: -8px; }
+.discret { display: inline-flex; align-items: center; min-height: 52px; padding: 0 var(--space-lg); border: 1px solid var(--color-muted); text-decoration: none; white-space: nowrap; }
+.discret:hover { background: var(--color-paper-3); }
+.discret:active { transform: translateY(1px); }
+
+/* ---- 1. ouverture ----------------------------------------------------- */
+.accueil { position: relative; isolation: isolate; overflow: clip; }
+/* la bande en biais prend la couleur du jeu de devant */
+.accueil::before { content: ""; position: absolute; z-index: -1; inset: -10% -20% -10% 54%; background: var(--jeu); opacity: 0.14; transform: skewX(-10deg); transition: background-color var(--dur-long) var(--ease-out); }
+.accueil__grille {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-areas: "texte scene" "selecteur selecteur";
+  column-gap: var(--gap-columns);
+  height: calc(100svh - var(--nav-h));
+  min-height: 34rem;
+  max-height: 62rem;
+  padding-bottom: var(--space-lg);
+}
+.accueil__texte { grid-area: texte; align-self: center; display: grid; gap: var(--space-lg); justify-items: start; min-width: 0; position: relative; z-index: var(--z-base); }
+.accueil__texte .lead { max-width: 30ch; color: var(--color-ink-2); }
+.accueil__scene { grid-area: scene; position: relative; min-width: 0; min-height: 0; margin-right: calc(-1 * var(--gutter)); }
+.accueil__scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; opacity: 0; }
+.accueil__scene canvas:active { cursor: grabbing; }
+.accueil__repli { position: absolute; inset: var(--space-2xl) var(--gutter) var(--space-2xl) 0; width: calc(100% - var(--gutter)); height: calc(100% - 2 * var(--space-2xl)); object-fit: cover; }
+.avec-3d .accueil__scene canvas { opacity: 1; }
+.avec-3d .accueil__repli { display: none; }
+
+.selecteur { grid-area: selecteur; display: flex; align-items: stretch; gap: var(--space-xs); min-width: 0; overflow-x: auto; scrollbar-width: none; padding: var(--space-2xs); visibility: hidden; }
+.avec-3d .selecteur { visibility: visible; }
+.selecteur button { flex: 1 0 auto; min-height: 48px; padding: 0 var(--space-md); border: 0; border-top: 4px solid var(--color-rule); background: transparent; color: var(--color-ink-2); font-family: var(--font-display); font-size: var(--text-xl); font-weight: 800; text-align: left; text-transform: uppercase; white-space: nowrap; cursor: pointer; }
+.selecteur button:hover { background: var(--color-paper-2); color: var(--color-ink); }
+.selecteur button:active { transform: translateY(1px); }
+.selecteur button:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+.selecteur button[aria-pressed="true"] { border-top-color: var(--jeu); color: var(--color-ink); }
+.selecteur .selecteur__arret { flex-grow: 0; min-width: 7.5rem; font-family: var(--font-body); font-size: var(--text-sm); font-weight: 500; text-align: center; text-transform: none; }
+
+/* ---- 2. les chapitres ------------------------------------------------- */
+.jeux__tete { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-md) var(--gap-columns); padding-top: var(--section-gap-s); padding-bottom: var(--space-2xl); }
+.jeux__tete .lead { color: var(--color-ink-2); }
+.pistes { position: relative; }
+.pistes__scene { display: none; }
+.chapitre { position: relative; z-index: var(--z-base); padding-block: var(--space-3xl); }
+.chapitre__corps { display: grid; justify-items: start; align-content: center; gap: var(--space-md); }
+.titre { max-width: 100%; margin: 0; }
+.titre img { width: auto; max-width: min(100%, 30rem); max-height: 9rem; object-fit: contain; object-position: left center; }
+.titre--pixel { font-family: var(--font-pixel); font-weight: 700; font-size: clamp(2.25rem, min(5vw, 9svh), 4.75rem); line-height: 1.05; text-transform: uppercase; color: var(--color-chantier-or); text-shadow: 0 5px 0 var(--color-paper); }
+.idee { max-width: 20ch; font-family: var(--font-display); font-size: var(--text-section); font-weight: 800; line-height: 1.05; text-transform: uppercase; text-wrap: balance; }
+.detail { max-width: 36ch; font-size: var(--text-lg); color: var(--color-ink-2); }
+.chapitre__capture { width: 100%; max-width: 52rem; aspect-ratio: 16 / 10; object-fit: cover; }
+
+.jeux.avec-3d .pistes__scene { display: block; position: sticky; top: var(--nav-h); height: calc(100svh - var(--nav-h)); overflow: clip; }
+/* le premier chapitre remonte sur la scène : elle reste ainsi dans sa section en fin de défilement */
+.jeux.avec-3d .pistes__scene + .chapitre { margin-top: calc(var(--nav-h) - 100svh); }
+.jeux.avec-3d .chapitre { display: flex; align-items: center; min-height: 125svh; }
+.jeux.avec-3d .chapitre__capture { display: none; }
+.decors, .decors img, .pistes__scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.decors img { max-width: none; object-fit: cover; transition: opacity var(--dur-long) var(--ease-out); filter: blur(7px) brightness(0.55); transform: scale(1.04); }
+.jeux.avec-3d .decors img { opacity: 0; }
+.jeux.avec-3d[data-actif="drift"] .decors [data-pour="drift"],
+.jeux.avec-3d[data-actif="rallye"] .decors [data-pour="rallye"],
+.jeux.avec-3d[data-actif="moto"] .decors [data-pour="moto"],
+.jeux.avec-3d[data-actif="chantier"] .decors [data-pour="chantier"],
+.jeux.avec-3d[data-actif="volley"] .decors [data-pour="volley"] { opacity: 1; }
+.decors::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, color-mix(in oklab, var(--color-paper) 92%, transparent) 18%, color-mix(in oklab, var(--color-paper) 40%, transparent) 52%, transparent 78%); }
+
+/* posé au-dessus du texte des chapitres, qui remonte sur la scène */
+.pistes__arret { position: absolute; right: var(--space-lg); bottom: var(--space-lg); z-index: var(--z-raised); min-width: 7.5rem; min-height: 44px; padding: 0 var(--space-md); border: 1px solid var(--color-muted); background: var(--color-paper); color: var(--color-ink); font-size: var(--text-sm); font-weight: 500; cursor: pointer; }
+.pistes__arret:hover { background: var(--color-paper-3); }
+.pistes__arret:active { transform: translateY(1px); }
+.pistes__arret:disabled { opacity: 0.55; cursor: not-allowed; }
+.jeux.avec-3d .pistes__scene { z-index: var(--z-base); }
+.jeux.avec-3d .chapitre { pointer-events: none; }
+.jeux.avec-3d .chapitre__corps > * { pointer-events: auto; }
+
+/* ---- 3. entre amis ---------------------------------------------------- */
+.amis { padding-block: var(--section-gap); }
+.amis > .container { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--gap-columns); align-items: start; }
+.amis__tete { display: grid; gap: var(--space-lg); position: sticky; top: calc(var(--nav-h) + var(--space-xl)); }
+.amis__tete .lead { color: var(--color-ink-2); }
+.rangs { margin: 0; padding: 0; list-style: none; }
+.rangs li { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 4fr); gap: var(--space-sm) var(--gap-columns); align-items: baseline; padding-block: var(--space-xl); border-top: 1px solid var(--color-rule); }
+.rangs li:last-child { border-bottom: 1px solid var(--color-rule); }
+.rangs h3 { font-size: var(--text-3xl); line-height: 1.05; }
+.rangs p { font-size: var(--text-lg); color: var(--color-ink-2); }
+
+/* ---- 4. le launcher ---------------------------------------------------- */
+.console__ecran {
   --jeu: var(--color-drift);
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 11fr) minmax(0, 13fr);
   grid-template-rows: auto minmax(0, 1fr) auto;
-  grid-template-areas: "barre barre" "fiches cible" "rail rail";
-  height: 100svh;
+  grid-template-areas: "tete tete" "fiches cible" "rail rail";
+  height: calc(100svh - var(--nav-h));
   min-height: 37.5rem;
+  max-width: var(--container);
+  margin-inline: auto;
   overflow: hidden;
   padding: var(--space-lg) var(--gutter) var(--space-md);
   isolation: isolate;
 }
-.console[data-actif="rallye"] { --jeu: var(--color-rallye); }
-.console[data-actif="moto"] { --jeu: var(--color-moto); }
-.console[data-actif="chantier"] { --jeu: var(--color-chantier); }
-.console[data-actif="volley"] { --jeu: var(--color-volley); }
+.console__ecran[data-actif="rallye"] { --jeu: var(--color-rallye); }
+.console__ecran[data-actif="moto"] { --jeu: var(--color-moto); }
+.console__ecran[data-actif="chantier"] { --jeu: var(--color-chantier); }
+.console__ecran[data-actif="volley"] { --jeu: var(--color-volley); }
 
-/* ---- fonds plein écran ---------------------------------------------- */
 .fonds { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
 .fond { position: absolute; inset: 0; opacity: 0; transition: opacity var(--dur-long) var(--ease-out); }
 .fond img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
 /* La capture floutée prend le relais quand l'objet sort : profondeur de champ. */
 .fond .flou { filter: blur(9px) brightness(0.6); opacity: 0; transition: opacity var(--dur-long) var(--ease-out); }
-.console.est-sorti .flou { opacity: 1; }
-.console[data-actif="drift"] .fond[data-pour="drift"],
-.console[data-actif="rallye"] .fond[data-pour="rallye"],
-.console[data-actif="moto"] .fond[data-pour="moto"],
-.console[data-actif="chantier"] .fond[data-pour="chantier"],
-.console[data-actif="volley"] .fond[data-pour="volley"] { opacity: 1; }
+.console__ecran.est-sorti .flou { opacity: 1; }
+.console__ecran[data-actif="drift"] .fond[data-pour="drift"],
+.console__ecran[data-actif="rallye"] .fond[data-pour="rallye"],
+.console__ecran[data-actif="moto"] .fond[data-pour="moto"],
+.console__ecran[data-actif="chantier"] .fond[data-pour="chantier"],
+.console__ecran[data-actif="volley"] .fond[data-pour="volley"] { opacity: 1; }
 .fonds::after {
   content: "";
   position: absolute;
@@ -42,68 +183,35 @@
   background:
     linear-gradient(90deg, color-mix(in oklab, var(--color-paper) 92%, transparent) 8%, color-mix(in oklab, var(--color-paper) 62%, transparent) 36%, transparent 64%),
     linear-gradient(0deg, color-mix(in oklab, var(--color-paper) 94%, transparent) 6%, transparent 44%),
-    linear-gradient(180deg, color-mix(in oklab, var(--color-paper) 72%, transparent), transparent 22%);
+    linear-gradient(180deg, color-mix(in oklab, var(--color-paper) 80%, transparent), transparent 26%);
 }
 
-/* ---- barre ----------------------------------------------------------- */
-.barre { grid-area: barre; display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); }
-.marque { display: flex; align-items: stretch; gap: var(--space-xs); max-width: none; font-size: var(--text-3xl); line-height: 1.02; text-transform: uppercase; white-space: nowrap; }
-.marque span { padding: var(--space-2xs) var(--space-xs); }
-.marque span:last-child { background: var(--jeu); color: var(--color-on-jeu); transform: skewX(-10deg); transition: background-color var(--dur-long) var(--ease-out); }
+.console__tete { grid-area: tete; display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); }
+.console__tete h2 { font-size: var(--text-3xl); }
 .heure { font-family: var(--font-display); font-size: var(--text-2xl); font-weight: 800; font-variant-numeric: tabular-nums; }
 
-/* ---- fiche du jeu choisi --------------------------------------------- */
 .fiches { grid-area: fiches; display: flex; align-items: center; min-height: 0; min-width: 0; }
 .fiche { display: none; width: 100%; }
-.console[data-actif="drift"] .fiche[data-pour="drift"],
-.console[data-actif="rallye"] .fiche[data-pour="rallye"],
-.console[data-actif="moto"] .fiche[data-pour="moto"],
-.console[data-actif="chantier"] .fiche[data-pour="chantier"],
-.console[data-actif="volley"] .fiche[data-pour="volley"] { display: grid; justify-items: start; gap: var(--space-md); }
+.console__ecran[data-actif="drift"] .fiche[data-pour="drift"],
+.console__ecran[data-actif="rallye"] .fiche[data-pour="rallye"],
+.console__ecran[data-actif="moto"] .fiche[data-pour="moto"],
+.console__ecran[data-actif="chantier"] .fiche[data-pour="chantier"],
+.console__ecran[data-actif="volley"] .fiche[data-pour="volley"] { display: grid; justify-items: start; gap: var(--space-md); }
 .fiche > * { animation: arrive var(--dur-long) var(--ease-out) both; }
 .fiche > :nth-child(2) { animation-delay: 50ms; }
 .fiche > :nth-child(3) { animation-delay: 100ms; }
 .fiche > :nth-child(4) { animation-delay: 150ms; }
 @keyframes arrive { from { opacity: 0; transform: translateX(calc(-1 * var(--space-xl))); } }
 
-.titre { max-width: 100%; }
-.titre img { width: auto; max-width: min(100%, 34rem); max-height: min(24svh, 14rem); object-fit: contain; object-position: left center; }
-.titre--pixel { font-family: var(--font-pixel); font-weight: 700; font-size: clamp(2.25rem, min(5vw, 9svh), 4.75rem); line-height: 1.05; text-transform: uppercase; color: var(--color-chantier-or); text-shadow: 0 5px 0 var(--color-paper); }
+.fiche .titre img { max-width: min(100%, 34rem); max-height: min(22svh, 12rem); }
 .accroche { max-width: 24ch; font-family: var(--font-display); font-size: var(--text-3xl); font-weight: 800; line-height: 1.05; text-transform: uppercase; text-wrap: balance; }
-.detail { font-size: var(--text-lg); color: var(--color-ink-2); }
 .chiffres { display: flex; flex-wrap: wrap; gap: var(--space-sm) var(--space-xl); margin: 0; }
 .chiffres div { display: flex; flex-direction: column-reverse; }
 .chiffres dd { margin: 0; font-family: var(--font-display); font-size: var(--text-3xl); font-weight: 800; line-height: 1; color: var(--jeu); font-variant-numeric: tabular-nums; }
 .chiffres dt { font-size: var(--text-sm); color: var(--color-ink-2); }
 
-.jouer {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-sm);
-  min-height: 64px;
-  margin-top: var(--space-xs);
-  padding: 0 var(--space-2xl) 0 var(--space-xl);
-  background: var(--jeu);
-  color: var(--color-on-jeu);
-  font-family: var(--font-display);
-  font-size: var(--text-3xl);
-  font-weight: 800;
-  line-height: 1.02;
-  text-transform: uppercase;
-  text-decoration: none;
-  white-space: nowrap;
-  clip-path: polygon(0 0, 100% 0, calc(100% - 22px) 100%, 0 100%);
-  transition: transform var(--dur-micro) var(--ease-out);
-}
-.jouer svg { width: 24px; height: 24px; fill: currentColor; }
-.jouer:hover { transform: translateX(var(--space-2xs)); }
-.jouer:active { transform: translateY(2px); }
-/* le découpage en biais masquerait un contour extérieur */
-.jouer:focus-visible { outline: 3px solid var(--color-on-jeu); outline-offset: -8px; }
-
 .cible { grid-area: cible; min-width: 0; min-height: 0; }
 
-/* ---- rail des jeux ---------------------------------------------------- */
 .rail { grid-area: rail; display: flex; align-items: flex-end; gap: var(--space-md); min-width: 0; padding: var(--space-lg) var(--space-2xs) var(--space-2xs); overflow-x: auto; scrollbar-width: none; }
 .vignette { position: relative; flex: 1 1 0; min-width: 9rem; max-width: 17rem; aspect-ratio: 16 / 9; overflow: hidden; background: var(--color-paper-2); text-decoration: none; transition: transform var(--dur-short) var(--ease-out); }
 .vignette img { width: 100%; height: 100%; object-fit: cover; opacity: 0.55; transition: opacity var(--dur-short) var(--ease-out); }
@@ -114,41 +222,102 @@
 .vignette[aria-current="true"]::after { box-shadow: inset 0 0 0 4px var(--jeu); }
 .vignette:hover img { opacity: 1; }
 .vignette:active { transform: translateY(0); }
-.vignette:focus-visible { outline: 3px solid var(--color-ink); outline-offset: 2px; }
+.vignette:focus-visible { outline: 3px solid var(--color-ink); outline-offset: -3px; }
 
 /* La scène 3D passe devant tout et laisse passer les clics. */
 .scene { position: absolute; top: 0; left: 0; z-index: var(--z-raised); pointer-events: none; opacity: 0; }
 
-/* ---- écrans étroits : la scène au-dessus, la fiche dessous ------------ */
+/* ---- 5. le code ------------------------------------------------------- */
+.code { padding-block: var(--section-gap-l) var(--section-gap-s); }
+.code h2 { margin-bottom: var(--space-2xl); }
+.code table { width: 100%; border-collapse: collapse; text-align: left; }
+.code th, .code td { padding: var(--space-md) var(--space-md) var(--space-md) 0; border-bottom: 1px solid var(--color-rule); vertical-align: middle; }
+.code thead th { font-size: var(--text-sm); font-weight: 500; color: var(--color-muted); }
+.code tbody th { font-family: var(--font-display); font-size: var(--text-2xl); font-weight: 800; }
+.code td { color: var(--color-ink-2); }
+.code td a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-ink); }
+.code td a:hover { text-decoration-thickness: 2px; }
+.code td a:active { transform: translateY(1px); }
+
+/* ---- pied -------------------------------------------------------------- */
+.pied { padding-block: var(--section-gap-s) var(--space-2xl); background: var(--color-paper-2); }
+.pied > .container { display: grid; gap: var(--space-lg); }
+.pied__marque { font-family: var(--font-display); font-size: clamp(4rem, 14vw, 12rem); font-weight: 800; line-height: 1; text-transform: uppercase; white-space: nowrap; }
+.pied nav { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-xl); }
+.pied nav a { display: inline-flex; align-items: center; min-height: 44px; }
+.pied nav a:hover { text-decoration-thickness: 2px; }
+.pied nav a:active { transform: translateY(1px); }
+.pied__mention { font-size: var(--text-sm); color: var(--color-muted); }
+
+/* ---- écrans étroits ---------------------------------------------------- */
 @media (max-width: 60rem) {
-  .console {
+  .barre__liens { display: none; }
+  /* les deux commandes tiennent sur une ligne */
+  .actions { gap: var(--space-sm); }
+  .jouer { padding: 0 var(--space-xl) 0 var(--space-lg); }
+  .discret { padding: 0 var(--space-md); }
+
+  .accueil::before { inset: 42% -30% -5% 30%; }
+  .accueil__grille {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(16rem, 1fr) auto;
+    grid-template-areas: "texte" "scene" "selecteur";
+    max-height: none;
+    min-height: 38rem;
+    padding-top: var(--space-lg);
+  }
+  .accueil__texte { gap: var(--space-md); }
+  .accueil__scene { margin-inline: calc(-1 * var(--gutter)); }
+  .accueil__repli { inset: var(--space-md) var(--gutter); width: calc(100% - 2 * var(--gutter)); height: calc(100% - 2 * var(--space-md)); }
+  .selecteur button { flex-grow: 0; }
+
+  /* la scène reste en haut, les textes défilent dessous */
+  .jeux.avec-3d .pistes__scene { z-index: var(--z-raised); height: 42svh; background: var(--color-paper); }
+  .jeux.avec-3d .pistes__scene + .chapitre { margin-top: 0; }
+  .jeux.avec-3d .chapitre { align-items: flex-start; min-height: 80svh; padding-block: var(--space-xl); }
+  .decors::after { background: linear-gradient(0deg, var(--color-paper), transparent 40%); }
+  .titre img { max-height: 5.5rem; max-width: 80%; }
+  .titre--pixel { font-size: 2rem; }
+
+  .amis > .container, .rangs li { grid-template-columns: minmax(0, 1fr); }
+  .amis__tete { position: static; margin-bottom: var(--space-lg); }
+
+  .console__ecran {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(7rem, 1fr) auto auto;
-    grid-template-areas: "barre" "cible" "fiches" "rail";
+    grid-template-areas: "tete" "cible" "fiches" "rail";
     min-height: 40rem;
   }
   .fonds::after {
     background:
       linear-gradient(0deg, var(--color-paper) 39%, color-mix(in oklab, var(--color-paper) 55%, transparent) 50%, transparent 68%),
-      linear-gradient(180deg, color-mix(in oklab, var(--color-paper) 72%, transparent), transparent 18%);
+      linear-gradient(180deg, color-mix(in oklab, var(--color-paper) 80%, transparent), transparent 20%);
   }
   /* la capture occupe le haut de l'écran, là où l'objet prend son départ */
   .fond img { height: 62%; }
   .fiche { gap: var(--space-xs); }
-  .titre img { max-height: 5.5rem; max-width: 80%; }
-  .titre--pixel { font-size: 2rem; }
+  .fiche .titre img { max-height: 5rem; max-width: 80%; }
   .accroche { font-size: var(--text-xl); }
   .chiffres { gap: var(--space-xs) var(--space-lg); }
   .chiffres dd { font-size: var(--text-2xl); }
-  .jouer { min-height: 52px; font-size: var(--text-2xl); }
   .rail { gap: var(--space-xs); padding-top: var(--space-md); scroll-snap-type: x proximity; }
   .vignette { flex: 0 0 8.5rem; min-width: 0; scroll-snap-align: center; }
   .vignette span { font-size: var(--text-md); }
-  .marque { font-size: var(--text-2xl); }
+
+  /* le tableau devient une liste : jeu et dépôt côte à côte, la technique dessous */
+  .code thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .code table, .code tbody { display: block; }
+  .code tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "jeu depot" "fait fait"; align-items: center; padding-block: var(--space-sm); border-bottom: 1px solid var(--color-rule); }
+  .code th, .code td { padding: 0; border: 0; }
+  .code tbody th { grid-area: jeu; }
+  .code td { grid-area: fait; }
+  .code td:last-child { grid-area: depot; }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
   .fiche > * { animation: none; }
-  .fond, .fond .flou, .jouer, .vignette, .vignette img, .marque span:last-child { transition: none; }
+  .accueil::before, .decors img, .fond, .fond .flou, .jouer, .vignette, .vignette img { transition: none; }
   .jouer:hover, .jouer:active { transform: none; }
+  .selecteur__arret, .pistes__arret { display: none; }
 }

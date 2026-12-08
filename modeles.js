@@ -1,0 +1,284 @@
+// Les cinq objets 3D, partagés par la vitrine (manège, chapitres) et le launcher.
+// Chaque fabrique rend un objet neuf : { objet, eclats, sol, vivre(t, p) }.
+// « avant » = +z, la plus grande largeur au sol vaut 1, « sol » est la hauteur du plancher.
+
+export const melange = (a, b, t) => a + (b - a) * t;
+export const doux = (t) => 1 - (1 - t) ** 3;
+export const borne = (x) => Math.min(1, Math.max(0, x));
+
+let chargement = null;
+
+// Le module 3D pèse lourd : il n'est téléchargé qu'une fois, à la première demande.
+export function chargerModeles() {
+  chargement ??= Promise.all([
+    import('./models/vehicules.js'),
+    fetch('models/chantier.json').then((r) => {
+      if (!r.ok) throw new Error(`chantier.json : ${r.status}`);
+      return r.json();
+    }),
+  ]).then(([modules, cubes]) => atelier(modules, cubes));
+  return chargement;
+}
+
+function atelier({ THREE, RoomEnvironment, driftCar, rallyeCar, motoBike, volleyJoueur, volleyBallon }, cubes) {
+  // Un canvas WebGL transparent et sa scène éclairée.
+  function studio(options = {}) {
+    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, ...options });
+    renderer.setClearColor(0x000000, 0);
+    const scene = new THREE.Scene();
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environmentIntensity = 0.5;
+    scene.add(new THREE.HemisphereLight(0xdfe8ff, 0x4a3a30, 1.6));
+    const soleil = new THREE.DirectionalLight(0xfff2dd, 2.4);
+    soleil.position.set(0.5, 1, 0.8);
+    scene.add(soleil);
+    return { renderer, scene };
+  }
+
+  // ---- petits éclats qui volent autour de l'objet ------------------------
+  const alea = (a, b) => a + Math.random() * (b - a);
+  function eclats({ nombre, geometrie, couleurs, naissance, vitesse, gravite = 0, duree, taille }) {
+    const groupe = new THREE.Group();
+    const grains = Array.from({ length: nombre }, (_, i) => {
+      const mesh = new THREE.Mesh(geometrie, new THREE.MeshLambertMaterial({ color: couleurs[i % couleurs.length], flatShading: true, transparent: true }));
+      groupe.add(mesh);
+      return { mesh, age: (i / nombre) * duree, p: new THREE.Vector3(), v: new THREE.Vector3() };
+    });
+    const naitre = (g) => {
+      g.p.set(...naissance(alea));
+      g.v.set(...vitesse(alea));
+    };
+    grains.forEach(naitre);
+    function avancer(dt) {
+      for (const g of grains) {
+        g.age += dt;
+        if (g.age > duree) {
+          g.age -= duree;
+          naitre(g);
+        }
+        const t = g.age / duree;
+        g.mesh.position.copy(g.p).addScaledVector(g.v, g.age);
+        g.mesh.position.y -= 0.5 * gravite * g.age * g.age;
+        g.mesh.rotation.set(g.age * 5, g.age * 3, 0);
+        g.mesh.scale.setScalar(taille(t));
+        g.mesh.material.opacity = Math.min(1, (1 - t) * 2.5);
+      }
+    }
+    avancer(0);
+    return { groupe, avancer };
+  }
+
+  // Centre l'objet et ramène sa plus grande largeur au sol à 1.
+  function normaliser(objet) {
+    const boite = new THREE.Box3().setFromObject(objet);
+    const centre = boite.getCenter(new THREE.Vector3());
+    const dim = boite.getSize(new THREE.Vector3());
+    const cale = new THREE.Group();
+    cale.add(objet);
+    objet.position.sub(centre);
+    cale.scale.setScalar(1 / Math.max(dim.x, dim.z));
+    return { cale, hauteur: dim.y / Math.max(dim.x, dim.z) };
+  }
+
+  function voxels(liste, decalage) {
+    const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial(), liste.length);
+    const m = new THREE.Matrix4();
+    const couleur = new THREE.Color();
+    liste.forEach(([x, y, z, c], i) => {
+      m.makeTranslation(x + decalage, z, y + decalage);
+      mesh.setMatrixAt(i, m);
+      mesh.setColorAt(i, couleur.set(c));
+    });
+    return mesh;
+  }
+
+  // ---- les cinq objets ---------------------------------------------------
+  const FABRIQUES = {
+    drift() {
+      const { cale, hauteur } = normaliser(driftCar());
+      const fumee = eclats({
+        nombre: 26, geometrie: new THREE.IcosahedronGeometry(1, 0), couleurs: [0xf4f1ea, 0xd9d5cc], duree: 1.1,
+        naissance: (r) => [r(-0.24, 0.24), -hauteur / 2 + r(0, 0.05), r(-0.42, -0.3)],
+        vitesse: (r) => [r(-0.3, 0.3), r(0.05, 0.35), r(-0.55, -0.2)],
+        taille: (t) => 0.012 + Math.sin(t * Math.PI) * 0.045,
+      });
+      return {
+        objet: new THREE.Group().add(cale, fumee.groupe), eclats: fumee, sol: -hauteur / 2,
+        vivre(t, p) {
+          cale.rotation.y = Math.sin(t * 2.2) * 0.14 * p;
+          cale.rotation.z = Math.sin(t * 2.2 + 1) * 0.03 * p;
+        },
+      };
+    },
+    rallye() {
+      const voiture = rallyeCar();
+      voiture.rotation.y = -Math.PI / 2; // le jeu avance vers +x
+      const { cale, hauteur } = normaliser(voiture);
+      const graviers = eclats({
+        nombre: 34, geometrie: new THREE.DodecahedronGeometry(1, 0), couleurs: [0xb4946a, 0x8a6f4e, 0xd2b58a], duree: 0.9, gravite: 1.8,
+        naissance: (r) => [r(-0.25, 0.25), -hauteur / 2, r(-0.45, -0.25)],
+        vitesse: (r) => [r(-0.55, 0.55), r(0.35, 1), r(-0.8, -0.2)],
+        taille: (t) => 0.028 * (1 - t * 0.5),
+      });
+      return {
+        objet: new THREE.Group().add(cale, graviers.groupe), eclats: graviers, sol: -hauteur / 2,
+        vivre(t, p) {
+          // un saut toutes les deux secondes
+          const saut = Math.max(0, Math.sin(t * Math.PI)) ** 2;
+          cale.position.y = saut * 0.11 * p;
+          cale.rotation.x = -Math.sin(t * Math.PI * 2) * 0.06 * saut * p;
+        },
+      };
+    },
+    moto() {
+      const moto = motoBike();
+      const cadre = new THREE.Group().add(moto.root);
+      moto.root.position.set(0, 0, 0);
+      moto.root.rotation.set(0, 0, 0);
+      cadre.rotation.y = -Math.PI / 2; // le jeu avance vers +x
+      const { cale, hauteur } = normaliser(cadre);
+      const poussiere = eclats({
+        nombre: 22, geometrie: new THREE.TetrahedronGeometry(1, 0), couleurs: [0xd7b98c, 0xa98d66], duree: 0.8, gravite: 0.5,
+        naissance: (r) => [r(-0.05, 0.05), -hauteur / 2, r(-0.45, -0.35)],
+        vitesse: (r) => [r(-0.2, 0.2), r(0.05, 0.5), r(-0.9, -0.3)],
+        taille: (t) => 0.035 * (1 - t * 0.6),
+      });
+      return {
+        objet: new THREE.Group().add(cale, poussiere.groupe), eclats: poussiere, sol: -hauteur / 2,
+        vivre(t, p) {
+          // le wheelie : rotation autour de l'axe arrière, comme dans le jeu
+          moto.pitch.rotation.z = (0.62 + Math.sin(t * 3) * 0.08) * p;
+          moto.frontWheel.rotation.z = -t * 6;
+          moto.rearWheel.rotation.z = -t * 14;
+        },
+      };
+    },
+    chantier() {
+      const pas = voxels(cubes.pad, -15.5);
+      const fusee = voxels(cubes.rocket, -3.5);
+      fusee.position.y = 3;
+      const ensemble = new THREE.Group().add(pas, fusee);
+      ensemble.scale.setScalar(1 / 32);
+      // La normalisation se fait sur le pas de tir : la fusée peut ensuite décoller librement.
+      const cale = new THREE.Group().add(ensemble);
+      ensemble.position.y = -0.2;
+      const flamme = eclats({
+        nombre: 40, geometrie: new THREE.BoxGeometry(1, 1, 1), couleurs: [0xff7a3a, 0xffbd7a, 0xffd37f, 0xdcdde4], duree: 0.55,
+        naissance: (r) => [r(-0.04, 0.04), 0, r(-0.04, 0.04)],
+        vitesse: (r) => [r(-0.28, 0.28), r(-0.9, -0.4), r(-0.28, 0.28)],
+        taille: (t) => 0.045 * (1 - t * 0.7),
+      });
+      return {
+        objet: new THREE.Group().add(cale, flamme.groupe), eclats: flamme, sol: -0.216, flammePropre: true,
+        vivre(t, p) {
+          const vol = doux(Math.max(0, p - 0.35) / 0.65);
+          const hauteurVol = vol * (13 + Math.sin(t * 2.4) * 1.2);
+          fusee.position.y = 3 + hauteurVol;
+          flamme.groupe.position.y = -0.2 + (3 + hauteurVol) / 32;
+          flamme.groupe.visible = vol > 0.02;
+        },
+      };
+    },
+    volley() {
+      const { corps, bras } = volleyJoueur();
+      const ballon = volleyBallon();
+      // le joueur du jeu mesure 1,9 m : ici une unité en vaut deux
+      const joueur = new THREE.Group().add(corps);
+      joueur.scale.setScalar(0.5);
+      const cale = new THREE.Group().add(joueur);
+      ballon.scale.setScalar(1.1); // grossi, pour qu'on le voie
+      const balle = new THREE.Group().add(ballon);
+      const sable = eclats({
+        nombre: 24, geometrie: new THREE.TetrahedronGeometry(1, 0), couleurs: [0xf0cf7a, 0xe8b95a, 0xf7dfa0], duree: 0.7, gravite: 1.6,
+        naissance: (r) => [r(-0.16, 0.16), -0.62, r(-0.12, 0.12)],
+        vitesse: (r) => [r(-0.55, 0.55), r(0.2, 0.7), r(-0.55, 0.55)],
+        taille: (t) => 0.028 * (1 - t * 0.6),
+      });
+      // les poses de bras du jeu : armé puis frappe (bras gauche, bras droit)
+      const ARME = [[-Math.PI + 0.05, 0.1], [-Math.PI - 0.5, 0]];
+      const FRAPPE = [[-0.5, -0.1], [-0.7, 0]];
+      const FRAPPE_A = 0.55; // instant de la frappe dans le cycle
+      return {
+        objet: new THREE.Group().add(cale, balle, sable.groupe), eclats: sable, sol: -0.62,
+        vivre(t, p) {
+          const c = (t / 1.8) % 1; // un smash toutes les 1,8 s
+          const saut = Math.sin(borne((c - 0.2) / 0.7) * Math.PI) * 0.22 * p;
+          // le bras frappe d'un coup sec, puis se réarme
+          const f = doux(borne((c - FRAPPE_A + 0.04) / 0.12)) * (1 - borne((c - 0.82) / 0.18));
+          bras.forEach((noeud, i) => {
+            noeud.rotation.x = melange(ARME[i][0], FRAPPE[i][0], f) * p;
+            noeud.rotation.z = (i === 0 ? -1 : 1) * melange(ARME[i][1], FRAPPE[i][1], f);
+          });
+          cale.position.y = -0.62 + saut;
+          cale.rotation.x = melange(-0.2, 0.25, f) * p;
+          // le ballon descend sur la main qui frappe (x négatif), puis part vers l'avant
+          if (c < FRAPPE_A) {
+            const a = c / FRAPPE_A;
+            balle.position.set(-0.2, 0.54 + (1 - a) ** 2 * 0.24, 0.08);
+          } else {
+            const v = (c - FRAPPE_A) / (1 - FRAPPE_A);
+            balle.position.set(-0.2 + v * 0.2, 0.54 - v * 1.05, 0.08 + v * 1.1);
+          }
+          balle.rotation.set(t * 5, t * 2, 0);
+          balle.visible = p > 0.5;
+        },
+      };
+    },
+  };
+
+  // ---- le bout de terrain de chaque jeu, sous son objet -------------------
+  const SOLS = { drift: 0x2b2d36, rallye: 0x7a5a3c, moto: 0x34353d, chantier: 0x23242c, volley: 0xdcb362 };
+  const bloc = (l, h, p, couleur, x = 0, y = 0, z = 0) => {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(l, h, p), new THREE.MeshLambertMaterial({ color: couleur }));
+    mesh.position.set(x, y, z);
+    return mesh;
+  };
+
+  // Un plateau hexagonal dont le dessus est à y = 0, cerclé de la couleur du jeu.
+  function ile(nom, teinte) {
+    const groupe = new THREE.Group();
+    const dessus = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.74, 0.74, 0.05, 6),
+      new THREE.MeshLambertMaterial({ color: SOLS[nom], flatShading: true }),
+    );
+    dessus.position.y = -0.025;
+    const liseré = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.76, 0.7, 0.09, 6),
+      new THREE.MeshLambertMaterial({ color: teinte, flatShading: true }),
+    );
+    liseré.position.y = -0.095;
+    const socle = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.66, 0.34, 0.28, 6),
+      new THREE.MeshLambertMaterial({ color: 0x191b22, flatShading: true }),
+    );
+    socle.position.y = -0.28;
+    groupe.add(dessus, liseré, socle);
+
+    if (nom === 'drift') {
+      // traces de pneus en arc
+      for (const rayon of [0.38, 0.52]) {
+        const trace = new THREE.Mesh(new THREE.RingGeometry(rayon, rayon + 0.035, 24, 1, 0.4, 3.6), new THREE.MeshBasicMaterial({ color: 0x0c0d11 }));
+        trace.rotation.x = -Math.PI / 2;
+        trace.position.y = 0.002;
+        groupe.add(trace);
+      }
+    } else if (nom === 'moto') {
+      for (let z = -0.45; z <= 0.45; z += 0.3) groupe.add(bloc(0.04, 0.004, 0.16, 0xf0ede4, 0.24, 0.002, z));
+    } else if (nom === 'rallye') {
+      for (let i = 0; i < 14; i++) {
+        const a = i * 2.4;
+        const r = 0.3 + ((i * 7) % 5) * 0.07;
+        groupe.add(bloc(0.05, 0.04, 0.05, 0x5e432c, Math.cos(a) * r, 0.015, Math.sin(a) * r));
+      }
+    } else if (nom === 'volley') {
+      // le filet, derrière le joueur
+      for (const x of [-0.52, 0.52]) groupe.add(bloc(0.035, 0.62, 0.035, 0xe9e7e0, x, 0.31, -0.3));
+      for (const y of [0.4, 0.5, 0.6]) groupe.add(bloc(1.04, 0.012, 0.012, 0xe9e7e0, 0, y, -0.3));
+      for (let x = -0.4; x <= 0.41; x += 0.133) groupe.add(bloc(0.008, 0.2, 0.008, 0xe9e7e0, x, 0.5, -0.3));
+    }
+    return groupe;
+  }
+
+  return { THREE, studio, ile, creer: (nom) => FABRIQUES[nom]() };
+}
