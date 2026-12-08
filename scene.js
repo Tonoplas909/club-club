@@ -2,7 +2,8 @@
 // Repère : 1 unité = 1 pixel dans le plan de l'écran.
 
 // Départ : où se trouve l'objet dans la capture plein écran (u, v, largeur en fraction de l'image).
-// Arrivée : sa taille et son décalage vertical par rapport à la zone réservée (.cible).
+// Arrivée : sa taille et son décalage vertical par rapport à la zone réservée (.cible) ;
+// « haut » (hauteur de l'objet, en largeurs) empêche un objet tout en hauteur d'en déborder.
 const POSES = {
   drift: {
     depart: { u: 0.5, v: 0.63, taille: 0.15, lacet: Math.PI, tangage: 0.3 },
@@ -20,6 +21,10 @@ const POSES = {
     depart: { u: 0.478, v: 0.49, taille: 0.14, lacet: Math.PI / 4, tangage: 0.55 },
     arrivee: { taille: 0.46, dy: 0.14, lacet: Math.PI / 4 + 0.25, tangage: 0.36 },
   },
+  volley: {
+    depart: { u: 0.5, v: 0.59, taille: 0.25, lacet: Math.PI, tangage: 0.3 },
+    arrivee: { taille: 0.6, haut: 1.5, dy: 0.08, lacet: -0.95, tangage: 0.12 },
+  },
 };
 const FORMAT = 1.6; // largeur / hauteur des captures
 
@@ -27,7 +32,7 @@ const melange = (a, b, t) => a + (b - a) * t;
 const doux = (t) => 1 - (1 - t) ** 3;
 
 export async function createStage(racine, zone, calme) {
-  const [{ THREE, RoomEnvironment, driftCar, rallyeCar, motoBike }, cubes] = await Promise.all([
+  const [{ THREE, RoomEnvironment, driftCar, rallyeCar, motoBike, volleyJoueur, volleyBallon }, cubes] = await Promise.all([
     import('./models/vehicules.js'),
     fetch('models/chantier.json').then((r) => {
       if (!r.ok) throw new Error(`chantier.json : ${r.status}`);
@@ -110,7 +115,7 @@ export async function createStage(racine, zone, calme) {
     return mesh;
   }
 
-  // ---- les quatre objets : avant = +z ------------------------------------
+  // ---- les cinq objets : avant = +z ------------------------------------
   const FABRIQUES = {
     drift() {
       const { cale, hauteur } = normaliser(driftCar());
@@ -197,6 +202,52 @@ export async function createStage(racine, zone, calme) {
         },
       };
     },
+    volley() {
+      const { corps, bras } = volleyJoueur();
+      const ballon = volleyBallon();
+      // le joueur du jeu mesure 1,9 m : ici une unité en vaut deux
+      const joueur = new THREE.Group().add(corps);
+      joueur.scale.setScalar(0.5);
+      const cale = new THREE.Group().add(joueur);
+      ballon.scale.setScalar(1.1); // grossi, pour qu'on le voie
+      const balle = new THREE.Group().add(ballon);
+      const sable = eclats({
+        nombre: 24, geometrie: new THREE.TetrahedronGeometry(1, 0), couleurs: [0xf0cf7a, 0xe8b95a, 0xf7dfa0], duree: 0.7, gravite: 1.6,
+        naissance: (r) => [r(-0.16, 0.16), -0.62, r(-0.12, 0.12)],
+        vitesse: (r) => [r(-0.55, 0.55), r(0.2, 0.7), r(-0.55, 0.55)],
+        taille: (t) => 0.028 * (1 - t * 0.6),
+      });
+      // les poses de bras du jeu : armé puis frappe (bras gauche, bras droit)
+      const ARME = [[-Math.PI + 0.05, 0.1], [-Math.PI - 0.5, 0]];
+      const FRAPPE = [[-0.5, -0.1], [-0.7, 0]];
+      const FRAPPE_A = 0.55; // instant de la frappe dans le cycle
+      const borne = (x) => Math.min(1, Math.max(0, x));
+      return {
+        objet: new THREE.Group().add(cale, balle, sable.groupe), eclats: sable,
+        vivre(t, p) {
+          const c = (t / 1.8) % 1; // un smash toutes les 1,8 s
+          const saut = Math.sin(borne((c - 0.2) / 0.7) * Math.PI) * 0.22 * p;
+          // le bras frappe d'un coup sec, puis se réarme
+          const f = doux(borne((c - FRAPPE_A + 0.04) / 0.12)) * (1 - borne((c - 0.82) / 0.18));
+          bras.forEach((noeud, i) => {
+            noeud.rotation.x = melange(ARME[i][0], FRAPPE[i][0], f) * p;
+            noeud.rotation.z = (i === 0 ? -1 : 1) * melange(ARME[i][1], FRAPPE[i][1], f);
+          });
+          cale.position.y = -0.62 + saut;
+          cale.rotation.x = melange(-0.2, 0.25, f) * p;
+          // le ballon descend sur la main qui frappe (x négatif), puis part vers l'avant
+          if (c < FRAPPE_A) {
+            const a = c / FRAPPE_A;
+            balle.position.set(-0.2, 0.54 + (1 - a) ** 2 * 0.24, 0.08);
+          } else {
+            const v = (c - FRAPPE_A) / (1 - FRAPPE_A);
+            balle.position.set(-0.2 + v * 0.2, 0.54 - v * 1.05, 0.08 + v * 1.1);
+          }
+          balle.rotation.set(t * 5, t * 2, 0);
+          balle.visible = p > 0.5;
+        },
+      };
+    },
   };
 
   const objets = new Map();
@@ -261,7 +312,8 @@ export async function createStage(racine, zone, calme) {
     const monde = (x, y) => [x - largeur / 2, hauteur / 2 - y];
     const [x0, y0] = monde(cadre.image.x + cadre.image.l * depart.u, cadre.image.y + cadre.image.h * depart.v);
     const [x1, y1] = monde(cadre.zone.x, cadre.zone.y + cadre.zone.h * arrivee.dy);
-    const taille = melange(cadre.image.l * depart.taille, cadre.zone.l * arrivee.taille, t);
+    const pose = Math.min(cadre.zone.l * arrivee.taille, arrivee.haut ? cadre.zone.h / arrivee.haut : Infinity);
+    const taille = melange(cadre.image.l * depart.taille, pose, t);
     // un petit arc : l'objet saute hors de l'image
     porteur.position.set(melange(x0, x1, t), melange(y0, y1, t) + Math.sin(t * Math.PI) * cadre.zone.h * 0.12, 0);
     porteur.scale.setScalar(taille);

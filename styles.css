@@ -21,6 +21,7 @@
 .console[data-actif="rallye"] { --jeu: var(--color-rallye); }
 .console[data-actif="moto"] { --jeu: var(--color-moto); }
 .console[data-actif="chantier"] { --jeu: var(--color-chantier); }
+.console[data-actif="volley"] { --jeu: var(--color-volley); }
 
 /* ---- fonds plein écran ---------------------------------------------- */
 .fonds { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
@@ -32,7 +33,8 @@
 .console[data-actif="drift"] .fond[data-pour="drift"],
 .console[data-actif="rallye"] .fond[data-pour="rallye"],
 .console[data-actif="moto"] .fond[data-pour="moto"],
-.console[data-actif="chantier"] .fond[data-pour="chantier"] { opacity: 1; }
+.console[data-actif="chantier"] .fond[data-pour="chantier"],
+.console[data-actif="volley"] .fond[data-pour="volley"] { opacity: 1; }
 .fonds::after {
   content: "";
   position: absolute;
@@ -56,7 +58,8 @@
 .console[data-actif="drift"] .fiche[data-pour="drift"],
 .console[data-actif="rallye"] .fiche[data-pour="rallye"],
 .console[data-actif="moto"] .fiche[data-pour="moto"],
-.console[data-actif="chantier"] .fiche[data-pour="chantier"] { display: grid; justify-items: start; gap: var(--space-md); }
+.console[data-actif="chantier"] .fiche[data-pour="chantier"],
+.console[data-actif="volley"] .fiche[data-pour="volley"] { display: grid; justify-items: start; gap: var(--space-md); }
 .fiche > * { animation: arrive var(--dur-long) var(--ease-out) both; }
 .fiche > :nth-child(2) { animation-delay: 50ms; }
 .fiche > :nth-child(3) { animation-delay: 100ms; }
@@ -112,10 +115,6 @@
 .vignette:hover img { opacity: 1; }
 .vignette:active { transform: translateY(0); }
 .vignette:focus-visible { outline: 3px solid var(--color-ink); outline-offset: 2px; }
-.vignette--bientot { display: grid; place-content: center; justify-items: center; gap: var(--space-2xs); background: color-mix(in oklab, var(--color-paper) 70%, transparent); color: var(--color-muted); }
-.vignette--bientot span { position: static; padding: 0; background: none; }
-.vignette--bientot small { font-size: var(--text-sm); }
-.vignette--bientot::after { box-shadow: none; border: 2px dashed var(--color-rule); }
 
 /* La scène 3D passe devant tout et laisse passer les clics. */
 .scene { position: absolute; top: 0; left: 0; z-index: var(--z-raised); pointer-events: none; opacity: 0; }

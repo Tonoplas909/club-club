@@ -16,7 +16,7 @@ Puis ouvrir http://localhost:8000.
 
 ## Ajouter un jeu
 
-Pour un identifiant `volley` par exemple :
+Pour un identifiant `tennis` par exemple :
 
 1. `index.html` : un `.fond`, une `.fiche` et une `.vignette` (`data-pour` et `data-modele` à l’identifiant), avec une capture 16:10 sans interface dans `images/`.
 2. `styles.css` : ajouter l’identifiant aux sélecteurs `[data-actif="…"]` ; `tokens.css` : sa couleur.
@@ -30,6 +30,6 @@ Les modèles viennent du code des jeux. À relancer seulement si un véhicule ch
 node tools/build-models.mjs
 ```
 
-Il faut `drift_club` (avec `npm install`), `rallye-club`, `moto-club` et `factory-club` clonés à côté de ce dossier, ou indiqués par `DRIFT_DIR`, `RALLYE_DIR`, `MOTO_DIR` et `FACTORY_DIR`.
+Il faut `drift_club` (avec `npm install`), `rallye-club`, `moto-club`, `volley-club` (avec `npm install`) et `factory-club` clonés à côté de ce dossier, ou indiqués par `DRIFT_DIR`, `RALLYE_DIR`, `MOTO_DIR`, `VOLLEY_DIR` et `FACTORY_DIR`.
 
 Le fichier `models/vehicules.js` embarque [Three.js](https://threejs.org) (licence MIT).

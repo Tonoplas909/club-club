@@ -1,6 +1,6 @@
 // Extrait les modèles 3D des jeux vers models/. À relancer seulement si un véhicule change.
 //   node tools/build-models.mjs
-// Les dépôts sont cherchés à côté de club-club ; sinon : DRIFT_DIR, RALLYE_DIR, MOTO_DIR, FACTORY_DIR.
+// Les dépôts sont cherchés à côté de club-club ; sinon : DRIFT_DIR, RALLYE_DIR, MOTO_DIR, VOLLEY_DIR, FACTORY_DIR.
 // esbuild et three viennent des node_modules de Drift Club (npm install là-bas).
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { resolve, join, dirname } from 'node:path';
@@ -17,6 +17,7 @@ const repo = (env, name) => {
 const drift = repo('DRIFT_DIR', 'drift_club');
 const rallye = repo('RALLYE_DIR', 'rallye-club');
 const moto = repo('MOTO_DIR', 'moto-club');
+const volley = repo('VOLLEY_DIR', 'volley-club');
 const factory = repo('FACTORY_DIR', 'factory-club');
 const esbuild = createRequire(join(drift, 'package.json'))('esbuild');
 mkdirSync(join(root, 'models'), { recursive: true });
@@ -34,6 +35,8 @@ await esbuild.build({
       import { buildCar } from '${rallye}/js/carModel.js';
       import { CARS, defaultConfig } from '${rallye}/js/data.js';
       import { Bike } from '${moto}/src/bike.js';
+      import { createPlayers } from '${volley}/src/render/players.ts';
+      import { createBall } from '${volley}/src/render/ball.ts';
       export { THREE, RoomEnvironment };
       export const driftCar = () => new CarView(buildJdmCar(CAR_SHAPES.equilibree), '#e03426', false, null).root;
       export const rallyeCar = () => {
@@ -41,14 +44,33 @@ await esbuild.build({
         return model.root ?? model.group ?? model;
       };
       export const motoBike = () => new Bike(new THREE.Scene());
+      // Le jeu construit ses joueurs à partir de l'état d'un match : on lui en donne un, à l'arrêt.
+      export const volleyJoueur = () => {
+        const vue = createPlayers();
+        const zero = { x: 0, y: 0, z: 0 };
+        const joueur = { id: 0, team: 0, pos: zero, vel: zero, facing: 0, jumpStartTick: null, dive: null, pending: null };
+        const etat = { tick: 0, players: [joueur] };
+        vue.update(etat, etat, 1, { x: 0, y: 0, z: 1 }, null, 0, 0);
+        const corps = vue.group.children[0];
+        return { corps, bras: corps.children.filter((c) => c.isGroup) };
+      };
+      export const volleyBallon = () => createBall().group.children[0];
     `,
   },
   bundle: true,
   format: 'esm',
   minify: true,
   nodePaths: [`${drift}/node_modules`],
+  // Volley Club a sa propre copie de Three.js : tout passe par celle de Drift Club.
+  plugins: [{
+    name: 'une-seule-copie-de-three',
+    setup(b) {
+      b.onResolve({ filter: /^three(\/|$)/ }, (a) => (a.pluginData === 'drift' ? undefined
+        : b.resolve(a.path, { kind: a.kind, resolveDir: drift, pluginData: 'drift' })));
+    },
+  }],
   outfile: join(root, 'models', 'vehicules.js'),
-  banner: { js: '/* Modèles de Drift Club, Rallye Club et Moto Club. Three.js, licence MIT. Généré par tools/build-models.mjs. */' },
+  banner: { js: '/* Modèles de Drift Club, Rallye Club, Moto Club et Volley Club. Three.js, licence MIT. Généré par tools/build-models.mjs. */' },
   logLevel: 'warning',
 });
 
