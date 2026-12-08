@@ -22,8 +22,61 @@ html { scroll-behavior: smooth; scroll-padding-top: var(--nav-h); }
 
 h1, h2, h3 { text-transform: uppercase; }
 
+/* ---- 0. écran de chargement ------------------------------------------- */
+.chargement { display: none; }
+.en-chargement .chargement { display: grid; place-items: center; position: fixed; inset: 0; z-index: var(--z-modal); overflow: clip; }
+.en-sortie .chargement { pointer-events: none; }
+
+/* six pans en biais, qui se lèvent l'un après l'autre */
+.chargement__rideau { position: absolute; inset: 0 -12vh; display: flex; }
+.chargement__rideau i { flex: 1; margin-right: -1px; background: var(--color-paper); border-bottom: var(--space-sm) solid var(--teinte); transform: skewX(-10deg) translateY(0); transition: transform 600ms var(--ease-in-out) calc(120ms + var(--rang) * 60ms); }
+.en-sortie .chargement__rideau i { transform: skewX(-10deg) translateY(-102%); }
+
+.chargement__centre { position: relative; display: grid; justify-items: center; gap: var(--space-xl); }
+.en-sortie .chargement__centre { animation: part var(--dur-short) var(--ease-out) forwards; }
+/* deux classes : plus fort que la règle .marque de la barre, écrite plus bas */
+.marque.chargement__marque { margin: 0; font-size: var(--text-display); }
+.chargement__marque span:first-child { animation: glisse-gauche 500ms var(--ease-out) backwards; }
+.chargement__marque span:last-child { animation: glisse-droite 500ms var(--ease-out) 120ms backwards; }
+.chargement__crans { display: flex; gap: var(--space-xs); }
+.chargement__crans i { position: relative; width: var(--space-xl); height: var(--space-md); overflow: hidden; background: var(--color-rule); transform: skewX(-14deg); animation: vague 900ms var(--ease-in-out) calc(var(--rang) * 90ms) infinite; }
+.chargement__crans i::after { content: ""; position: absolute; inset: 0; background: var(--teinte); transform: scaleX(0); transform-origin: left; transition: transform 320ms var(--ease-out) calc(var(--rang) * 50ms); }
+.chargement__crans i.plein::after { transform: scaleX(1); }
+.chargement__mot { font-size: var(--text-sm); color: var(--color-muted); }
+
+.chargement i:nth-child(1) { --rang: 0; --teinte: var(--color-drift); }
+.chargement i:nth-child(2) { --rang: 1; --teinte: var(--color-rallye); }
+.chargement i:nth-child(3) { --rang: 2; --teinte: var(--color-moto); }
+.chargement i:nth-child(4) { --rang: 3; --teinte: var(--color-chantier); }
+.chargement i:nth-child(5) { --rang: 4; --teinte: var(--color-volley); }
+.chargement i:nth-child(6) { --rang: 5; --teinte: var(--color-tanks); }
+
+/* l'ouverture entre en scène pendant que le rideau se lève */
+.en-entree .barre { animation: tombe 600ms var(--ease-out) 700ms backwards; }
+.en-entree .accueil::before { animation: biais 800ms var(--ease-out) 450ms backwards; }
+.en-entree .accueil__texte > * { animation: monte 700ms var(--ease-out) 550ms backwards; }
+.en-entree .accueil__texte > :nth-child(2) { animation-delay: 650ms; }
+.en-entree .accueil__texte > :nth-child(3) { animation-delay: 750ms; }
+.en-entree .selecteur button { animation: monte 600ms var(--ease-out) 650ms backwards; }
+.en-entree .selecteur button:nth-child(2) { animation-delay: 700ms; }
+.en-entree .selecteur button:nth-child(3) { animation-delay: 750ms; }
+.en-entree .selecteur button:nth-child(4) { animation-delay: 800ms; }
+.en-entree .selecteur button:nth-child(5) { animation-delay: 850ms; }
+.en-entree .selecteur button:nth-child(6) { animation-delay: 900ms; }
+.en-entree .selecteur button.selecteur__arret { animation-delay: 950ms; }
+
+@keyframes glisse-gauche { from { opacity: 0; transform: translateX(calc(-1 * var(--space-2xl))); } }
+@keyframes glisse-droite { from { opacity: 0; transform: translateX(var(--space-2xl)) skewX(-10deg); } }
+@keyframes vague { 50% { translate: 0 calc(-1 * var(--space-xs)); } }
+@keyframes tombe { from { transform: translateY(-100%); } }
+@keyframes monte { from { opacity: 0; transform: translateY(var(--space-xl)); } }
+@keyframes part { to { opacity: 0; transform: translateY(calc(-1 * var(--space-xl))); } }
+@keyframes biais { from { opacity: 0; transform: translateX(40%) skewX(-10deg); } }
+
 /* ---- barre ------------------------------------------------------------ */
 .barre { position: sticky; top: 0; z-index: var(--z-sticky-nav); height: var(--nav-h); background: var(--color-paper-2); }
+/* la barre reste en haut : y placer le focus ne doit pas faire défiler la page */
+.barre a { scroll-margin-top: calc(-1 * var(--nav-h)); }
 .barre__ligne { display: flex; align-items: center; gap: var(--space-lg); height: 100%; }
 .marque { display: flex; align-items: stretch; gap: var(--space-xs); margin-right: auto; font-family: var(--font-display); font-weight: 800; font-size: var(--text-2xl); line-height: 1.02; text-transform: uppercase; text-decoration: none; white-space: nowrap; }
 .marque span { padding: var(--space-2xs) var(--space-xs); }
@@ -33,6 +86,19 @@ h1, h2, h3 { text-transform: uppercase; }
 .barre__jouer { padding: 0 var(--space-md); border: 1px solid var(--color-muted); color: var(--color-ink); }
 .barre__liens a:hover, .barre__jouer:hover { background: var(--color-paper-3); color: var(--color-ink); }
 .barre__liens a:active, .barre__jouer:active { transform: translateY(1px); }
+
+/* la liste des jeux, au survol ou au clavier ; le volet touche le lien pour que la souris y descende */
+.menu { position: relative; display: flex; }
+.menu__volet { position: absolute; top: 100%; left: 0; min-width: 20rem; padding-top: calc((var(--nav-h) - 44px) / 2); visibility: hidden; transform: translateY(calc(-1 * var(--space-xs))); transition: transform var(--dur-short) var(--ease-out), visibility 0s linear var(--dur-short); }
+.menu:hover .menu__volet, .menu:focus-within .menu__volet { visibility: visible; transform: translateY(0); transition: transform var(--dur-short) var(--ease-out); }
+.menu.est-ferme .menu__volet { visibility: hidden; transition: none; }
+.menu ul { margin: 0; padding: var(--space-xs) 0; list-style: none; background: var(--color-paper-2); border: 1px solid var(--color-rule); }
+.menu li { display: flex; align-items: stretch; }
+.barre__liens .menu__nom { flex: 1; gap: var(--space-sm); padding-left: var(--space-md); color: var(--color-ink); }
+/* un cran à la couleur du jeu, comme sur l'écran de chargement */
+.menu__nom::before { content: ""; width: var(--space-md); height: var(--space-sm); background: var(--jeu); transform: skewX(-14deg); }
+.barre__liens .menu__jouer { font-size: var(--text-sm); }
+.barre__liens .menu__jouer:hover { background: var(--jeu); color: var(--color-on-jeu); }
 
 /* ---- commandes : un seul bouton plein, un seul discret ---------------- */
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-md); }
@@ -87,14 +153,16 @@ h1, h2, h3 { text-transform: uppercase; }
 .avec-3d .accueil__scene canvas { opacity: 1; }
 .avec-3d .accueil__repli { display: none; }
 
-.selecteur { grid-area: selecteur; display: flex; align-items: stretch; gap: var(--space-xs); min-width: 0; overflow-x: auto; scrollbar-width: none; padding: var(--space-2xs); visibility: hidden; }
+/* la liste des jeux défile seule : la pause, à côté, ne la recouvre jamais */
+.selecteur { grid-area: selecteur; display: flex; align-items: stretch; gap: var(--space-xs); min-width: 0; visibility: hidden; }
+.selecteur__jeux { display: flex; flex: 1; gap: var(--space-xs); min-width: 0; overflow-x: auto; scrollbar-width: none; padding: var(--space-2xs); }
 .avec-3d .selecteur { visibility: visible; }
 .selecteur button { flex: 1 0 auto; min-height: 48px; padding: 0 var(--space-md); border: 0; border-top: 4px solid var(--color-rule); background: transparent; color: var(--color-ink-2); font-family: var(--font-display); font-size: var(--text-xl); font-weight: 800; text-align: left; text-transform: uppercase; white-space: nowrap; cursor: pointer; }
 .selecteur button:hover { background: var(--color-paper-2); color: var(--color-ink); }
 .selecteur button:active { transform: translateY(1px); }
 .selecteur button:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
 .selecteur button[aria-pressed="true"] { border-top-color: var(--jeu); color: var(--color-ink); }
-.selecteur .selecteur__arret { flex-grow: 0; min-width: 7.5rem; font-family: var(--font-body); font-size: var(--text-sm); font-weight: 500; text-align: center; text-transform: none; }
+.selecteur .selecteur__arret { flex: none; min-width: 7.5rem; margin-block: var(--space-2xs); margin-right: var(--space-2xs); font-family: var(--font-body); font-size: var(--text-sm); font-weight: 500; text-align: center; text-transform: none; }
 
 /* ---- 2. les chapitres ------------------------------------------------- */
 .jeux__tete { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-md) var(--gap-columns); padding-top: var(--section-gap-s); padding-bottom: var(--space-2xl); }
@@ -275,8 +343,9 @@ h1, h2, h3 { text-transform: uppercase; }
   .accueil__scene { margin-inline: calc(-1 * var(--gutter)); }
   .accueil__repli { inset: var(--space-md) var(--gutter); width: calc(100% - 2 * var(--gutter)); height: calc(100% - 2 * var(--space-md)); }
   .selecteur button { flex-grow: 0; }
-  /* la rangée défile : la pause, elle, reste à portée */
-  .selecteur .selecteur__arret { position: sticky; right: 0; min-width: 0; background: var(--color-paper); }
+  /* le bord s'estompe : on voit que la liste continue */
+  .selecteur__jeux { padding-right: var(--space-xl); scroll-padding-inline: var(--space-xl); mask-image: linear-gradient(90deg, var(--color-ink) calc(100% - var(--space-xl)), transparent); }
+  .selecteur .selecteur__arret { min-width: 0; }
 
   /* la scène reste en haut, les textes défilent dessous */
   .jeux.avec-3d .pistes__scene { z-index: var(--z-raised); height: 42svh; background: var(--color-paper); }
@@ -323,8 +392,10 @@ h1, h2, h3 { text-transform: uppercase; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .en-chargement .chargement { display: none; }
+  .chargement *, .en-entree .barre, .en-entree .accueil::before, .en-entree .accueil__texte > *, .en-entree .selecteur button { animation: none; transition: none; }
   .fiche > * { animation: none; }
-  .accueil::before, .decors img, .fond, .fond .flou, .jouer, .vignette, .vignette img { transition: none; }
+  .menu__volet, .accueil::before, .decors img, .fond, .fond .flou, .jouer, .vignette, .vignette img { transition: none; }
   .jouer:hover, .jouer:active { transform: none; }
   .selecteur__arret, .pistes__arret { display: none; }
 }

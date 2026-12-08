@@ -230,6 +230,10 @@ export async function creerManege(canvas, noms, calme, { surChoix, surOuverture 
   return {
     choisir,
     suivant: () => choisir(choix + 1),
+    // rejoue l'arrivée des plateaux, avec le temps que le rideau se lève
+    entrer: () => {
+      if (!calme.matches) entree = -0.45;
+    },
     pauser: marche.pauser,
     enPrise: () => prise !== null,
   };

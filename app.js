@@ -2,7 +2,7 @@
 // Sans script ou sans WebGL, tout reste lisible : captures, textes et liens.
 import { createStage } from './scene.js';
 import { creerManege, creerChapitres } from './vitrine.js';
-import { borne } from './modeles.js';
+import { borne, chargerModeles } from './modeles.js';
 
 const calme = matchMedia('(prefers-reduced-motion: reduce)');
 const indisponible = (erreur) => {
@@ -36,6 +36,41 @@ function aLApproche(element, faire) {
 }
 
 // =====================================================================
+// 0. L'écran de chargement : six crans qui suivent le vrai chargement,
+//    puis un rideau qui se lève sur la page.
+// =====================================================================
+const AU_MOINS = 1200; // assez pour voir l'animation, depuis l'ouverture de la page (ms)
+const AU_PLUS = 6000; // au-delà, on montre la page sans attendre la 3D (ms)
+const pause = (ms) => new Promise((suite) => setTimeout(suite, ms));
+
+async function accueillir(manegePret) {
+  const page = document.documentElement;
+  if (!page.classList.contains('en-chargement')) return;
+  clearTimeout(window.filet);
+
+  const crans = [...document.querySelectorAll('.chargement__crans i')];
+  let allumes = 0;
+  const allumer = (n) => {
+    allumes = Math.max(allumes, n);
+    crans.forEach((cran, i) => cran.classList.toggle('plein', i < allumes));
+  };
+  allumer(1);
+  document.fonts.ready.then(() => allumer(2));
+  chargerModeles().then(() => allumer(4), () => {}); // le module 3D et ses données
+
+  const manege = await Promise.race([manegePret, pause(AU_PLUS)]);
+  allumer(crans.length);
+  await pause(Math.max(450, AU_MOINS - performance.now())); // le temps de voir le dernier cran
+
+  manege?.entrer();
+  page.classList.add('en-sortie', 'en-entree');
+  await pause(1100);
+  page.classList.remove('en-chargement', 'en-sortie');
+  await pause(1100);
+  page.classList.remove('en-entree');
+}
+
+// =====================================================================
 // 1. Le manège d'ouverture
 // =====================================================================
 const PAS = 4500; // temps passé sur chaque jeu (ms)
@@ -47,9 +82,15 @@ async function ouverture() {
   let survol = false;
   let focus = false;
 
+  const liste = section.querySelector('.selecteur__jeux');
   const marquer = (nom) => {
     section.dataset.actif = nom;
     for (const b of choix) b.setAttribute('aria-pressed', String(b.dataset.choix === nom));
+    // sur écran étroit, la liste suit le jeu choisi, sans faire bouger la page
+    const bouton = choix[noms.indexOf(nom)].getBoundingClientRect();
+    const boite = liste.getBoundingClientRect();
+    const ecart = bouton.left - boite.left - (boite.width - bouton.width) / 2;
+    liste.scrollBy({ left: ecart, behavior: calme.matches ? 'auto' : 'smooth' });
   };
 
   const manege = await creerManege(document.getElementById('manege'), noms, calme, {
@@ -81,6 +122,7 @@ async function ouverture() {
     zone.addEventListener('focusout', () => (focus = false));
   }
   attendre();
+  return manege;
 }
 
 // =====================================================================
@@ -243,6 +285,26 @@ function launcher() {
   aLApproche(racine, charger);
 }
 
+// La liste des jeux de la barre s'ouvre en CSS ; ici, on la referme après un choix ou avec Échap.
+function menuDesJeux() {
+  const menu = document.querySelector('.menu');
+  const fermer = () => menu.classList.add('est-ferme');
+  const rouvrir = () => menu.classList.remove('est-ferme');
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && menu.matches(':hover, :focus-within')) fermer();
+  });
+  menu.addEventListener('click', (e) => {
+    const lien = e.target.closest('a');
+    if (!lien) return;
+    fermer();
+    lien.blur();
+  });
+  menu.addEventListener('pointerenter', rouvrir);
+  menu.addEventListener('pointerleave', rouvrir);
+  menu.addEventListener('focusin', (e) => !menu.contains(e.relatedTarget) && rouvrir());
+}
+
+menuDesJeux();
 launcher();
-ouverture();
+accueillir(ouverture());
 aLApproche(document.getElementById('jeux'), chapitres);

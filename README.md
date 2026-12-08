@@ -2,6 +2,8 @@
 
 La vitrine et le launcher des jeux « club », de petits jeux jouables dans le navigateur.
 
+À l’ouverture, un écran de chargement suit l’arrivée de la 3D, puis un rideau se lève. Il est absent quand le système demande moins d’animations, et ne dure jamais plus de quelques secondes.
+
 La page enchaîne :
 
 1. un manège 3D où tournent les jeux (glisser, toucher un objet ou les boutons) ;
@@ -29,11 +31,12 @@ Puis ouvrir http://localhost:8000.
 Pour un identifiant `tennis` par exemple :
 
 1. `index.html`, avec une capture 16:10 sans interface dans `images/` :
-   - ouverture : un bouton `data-choix` ;
+   - barre : une ligne dans la liste `.menu` ;
+   - ouverture : un bouton `data-choix`, et un `<i>` dans les deux rangées de l’écran de chargement ;
    - chapitres : une image dans `.decors` et un `article.chapitre` (`id="jeu-tennis"`, `data-jeu`) ;
    - launcher : un `.fond`, une `.fiche` et une `.vignette` (`data-pour` et `data-modele`) ;
    - code : une ligne du tableau.
-2. `styles.css` : ajouter l’identifiant aux sélecteurs `[data-actif="…"]` et `[data-jeu="…"]` ; `tokens.css` : sa couleur (`--color-tennis`).
+2. `styles.css` : ajouter l’identifiant aux sélecteurs `[data-actif="…"]` et `[data-jeu="…"]`, plus une règle `.chargement i:nth-child(…)` ; `tokens.css` : sa couleur (`--color-tennis`).
 3. `modeles.js` : une fabrique dans `FABRIQUES` et une couleur de sol dans `SOLS`.
 4. `vitrine.js` : son angle dans `LACETS` ; `scene.js` : sa pose dans `POSES`.
 

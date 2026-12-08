@@ -9,16 +9,45 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800&family=Barlow:wght@400;500&family=Pixelify+Sans:wght@700&display=swap" rel="stylesheet">
+  <script>
+    // L'écran de chargement n'existe que si le script tourne et que le mouvement est permis.
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.documentElement.classList.add('en-chargement');
+      // filet : si app.js n'arrive jamais, la page s'ouvre quand même
+      window.filet = setTimeout(() => document.documentElement.classList.remove('en-chargement'), 8000);
+    }
+  </script>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <div class="chargement" aria-hidden="true">
+    <div class="chargement__rideau"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="chargement__centre">
+      <p class="marque chargement__marque"><span>Club</span> <span>Hub</span></p>
+      <div class="chargement__crans"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <p class="chargement__mot">Les jeux arrivent</p>
+    </div>
+  </div>
+
   <a class="evitement" href="#contenu">Aller au contenu</a>
 
   <header class="barre">
     <div class="barre__ligne container">
       <a class="marque" href="#accueil" aria-label="Club Hub, haut de page"><span>Club</span> <span>Hub</span></a>
       <nav class="barre__liens" aria-label="Sections">
-        <a href="#jeux">Les jeux</a>
+        <div class="menu">
+          <a class="menu__titre" href="#jeux">Les jeux</a>
+          <div class="menu__volet">
+            <ul>
+              <li data-jeu="drift"><a class="menu__nom" href="#jeu-drift">Drift Club</a><a class="menu__jouer" href="https://tonoplas909.github.io/drift-club/" aria-label="Jouer à Drift Club">Jouer</a></li>
+              <li data-jeu="rallye"><a class="menu__nom" href="#jeu-rallye">Rallye Club</a><a class="menu__jouer" href="https://tonoplas909.github.io/rallye-club/" aria-label="Jouer à Rallye Club">Jouer</a></li>
+              <li data-jeu="moto"><a class="menu__nom" href="#jeu-moto">Moto Club</a><a class="menu__jouer" href="https://tonoplas909.github.io/moto-club/" aria-label="Jouer à Moto Club">Jouer</a></li>
+              <li data-jeu="chantier"><a class="menu__nom" href="#jeu-chantier">Chantier Orbital</a><a class="menu__jouer" href="https://tonoplas909.github.io/factory-club/" aria-label="Jouer à Chantier Orbital">Jouer</a></li>
+              <li data-jeu="volley"><a class="menu__nom" href="#jeu-volley">Volley Club</a><a class="menu__jouer" href="https://tonoplas909.github.io/volley-club/" aria-label="Jouer à Volley Club">Jouer</a></li>
+              <li data-jeu="tanks"><a class="menu__nom" href="#jeu-tanks">Tanks!</a><a class="menu__jouer" href="https://tonoplas909.github.io/tanks/" aria-label="Jouer à Tanks!">Jouer</a></li>
+            </ul>
+          </div>
+        </div>
         <a href="#amis">Entre amis</a>
         <a href="#code">Le code</a>
       </nav>
@@ -45,12 +74,14 @@
         </div>
 
         <div class="selecteur" data-retient role="group" aria-label="Faire tourner le manège">
-          <button type="button" data-choix="drift" aria-pressed="true">Drift Club</button>
-          <button type="button" data-choix="rallye" aria-pressed="false">Rallye Club</button>
-          <button type="button" data-choix="moto" aria-pressed="false">Moto Club</button>
-          <button type="button" data-choix="chantier" aria-pressed="false">Chantier Orbital</button>
-          <button type="button" data-choix="volley" aria-pressed="false">Volley Club</button>
-          <button type="button" data-choix="tanks" aria-pressed="false">Tanks!</button>
+          <div class="selecteur__jeux">
+            <button type="button" data-choix="drift" aria-pressed="true">Drift Club</button>
+            <button type="button" data-choix="rallye" aria-pressed="false">Rallye Club</button>
+            <button type="button" data-choix="moto" aria-pressed="false">Moto Club</button>
+            <button type="button" data-choix="chantier" aria-pressed="false">Chantier Orbital</button>
+            <button type="button" data-choix="volley" aria-pressed="false">Volley Club</button>
+            <button type="button" data-choix="tanks" aria-pressed="false">Tanks!</button>
+          </div>
           <button type="button" class="selecteur__arret" data-arret>Pause</button>
         </div>
       </div>
