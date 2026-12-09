@@ -50,6 +50,6 @@ node tools/build-models.mjs
 
 Le char de Tanks! (jeu en 2D) n’est pas extrait : il est modélisé dans `modeles.js` d’après son dessin.
 
-Il faut `drift_club` (avec `npm install`), `rallye-club`, `moto-club`, `volley-club` (avec `npm install`) et `factory-club` clonés à côté de ce dossier, ou indiqués par `DRIFT_DIR`, `RALLYE_DIR`, `MOTO_DIR`, `VOLLEY_DIR` et `FACTORY_DIR`.
+Il faut `drift_club` (avec `npm install`), `rallye-club`, `moto-club`, `volley-club` (avec `npm install`), `factory-club` et `race-club` clonés à côté de ce dossier, ou indiqués par `DRIFT_DIR`, `RALLYE_DIR`, `MOTO_DIR`, `VOLLEY_DIR`, `FACTORY_DIR` et `RACE_DIR`.
 
 Le fichier `models/vehicules.js` embarque [Three.js](https://threejs.org) (licence MIT).

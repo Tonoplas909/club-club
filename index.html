@@ -21,10 +21,10 @@
 </head>
 <body>
   <div class="chargement" aria-hidden="true">
-    <div class="chargement__rideau"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="chargement__rideau"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="chargement__centre">
       <p class="marque chargement__marque"><span>Club</span> <span>Hub</span></p>
-      <div class="chargement__crans"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="chargement__crans"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <p class="chargement__mot">Les jeux arrivent</p>
     </div>
   </div>
@@ -45,6 +45,7 @@
               <li data-jeu="chantier"><a class="menu__nom" href="#jeu-chantier">Chantier Orbital</a><a class="menu__jouer" href="https://tonoplas909.github.io/factory-club/" aria-label="Jouer à Chantier Orbital">Jouer</a></li>
               <li data-jeu="volley"><a class="menu__nom" href="#jeu-volley">Volley Club</a><a class="menu__jouer" href="https://tonoplas909.github.io/volley-club/" aria-label="Jouer à Volley Club">Jouer</a></li>
               <li data-jeu="tanks"><a class="menu__nom" href="#jeu-tanks">Tanks!</a><a class="menu__jouer" href="https://tonoplas909.github.io/tanks/" aria-label="Jouer à Tanks!">Jouer</a></li>
+              <li data-jeu="race"><a class="menu__nom" href="#jeu-race">Race Club</a><a class="menu__jouer" href="https://tonoplas909.github.io/race-club/" aria-label="Jouer à Race Club">Jouer</a></li>
             </ul>
           </div>
         </div>
@@ -81,6 +82,7 @@
             <button type="button" data-choix="chantier" aria-pressed="false">Chantier Orbital</button>
             <button type="button" data-choix="volley" aria-pressed="false">Volley Club</button>
             <button type="button" data-choix="tanks" aria-pressed="false">Tanks!</button>
+            <button type="button" data-choix="race" aria-pressed="false">Race Club</button>
           </div>
           <button type="button" class="selecteur__arret" data-arret>Pause</button>
         </div>
@@ -103,6 +105,7 @@
             <img data-pour="chantier" src="images/chantier-orbital.jpg" width="1920" height="1200" alt="" loading="lazy">
             <img data-pour="volley" src="images/volley-club.jpg" width="1920" height="1200" alt="" loading="lazy">
             <img data-pour="tanks" src="images/tanks.jpg" width="1920" height="1200" alt="" loading="lazy">
+            <img data-pour="race" src="images/race-club.jpg" width="1920" height="1200" alt="" loading="lazy">
           </div>
           <canvas id="piste" aria-hidden="true"></canvas>
           <button type="button" class="pistes__arret" data-arret>Pause</button>
@@ -185,6 +188,19 @@
             </div>
           </div>
         </article>
+
+        <article class="chapitre" id="jeu-race" data-jeu="race">
+          <div class="chapitre__corps container">
+            <h3 class="titre"><img src="images/logo-race-club.png" width="742" height="109" alt="Race Club"></h3>
+            <p class="idee">Combien de tours pour battre ton propre fantôme ?</p>
+            <p class="detail">Trois aides à régler, trois circuits, et le meilleur tour qui repasse en transparence.</p>
+            <img class="chapitre__capture" src="images/race-club.jpg" width="1920" height="1200" alt="Capture de Race Club" loading="lazy">
+            <div class="actions">
+              <a class="jouer" href="https://tonoplas909.github.io/race-club/"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>Jouer</a>
+              <a class="discret" href="https://github.com/Tonoplas909/race-club">Lire le code</a>
+            </div>
+          </div>
+        </article>
       </div>
     </section>
 
@@ -226,6 +242,7 @@
           <div class="fond" data-pour="chantier"><img src="images/chantier-orbital.jpg" width="1920" height="1200" alt="" loading="lazy"><img class="flou" src="images/chantier-orbital.jpg" width="1920" height="1200" alt="" loading="lazy"></div>
           <div class="fond" data-pour="volley"><img src="images/volley-club.jpg" width="1920" height="1200" alt="" loading="lazy"><img class="flou" src="images/volley-club.jpg" width="1920" height="1200" alt="" loading="lazy"></div>
           <div class="fond" data-pour="tanks"><img src="images/tanks.jpg" width="1920" height="1200" alt="" loading="lazy"><img class="flou" src="images/tanks.jpg" width="1920" height="1200" alt="" loading="lazy"></div>
+          <div class="fond" data-pour="race"><img src="images/race-club.jpg" width="1920" height="1200" alt="" loading="lazy"><img class="flou" src="images/race-club.jpg" width="1920" height="1200" alt="" loading="lazy"></div>
         </div>
 
         <div class="console__tete">
@@ -293,6 +310,17 @@
             </dl>
             <a class="jouer" href="https://tonoplas909.github.io/tanks/"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>Jouer</a>
           </section>
+
+          <section class="fiche" data-pour="race" aria-label="Race Club">
+            <h3 class="titre"><img src="images/logo-race-club.png" width="742" height="109" alt="Race Club"></h3>
+            <p class="accroche">Enchaîne les tours chronométrés et bats ton fantôme.</p>
+            <dl class="chiffres">
+              <div><dt>circuits</dt><dd>3</dd></div>
+              <div><dt>voitures</dt><dd>3</dd></div>
+              <div><dt>caméras</dt><dd>4</dd></div>
+            </dl>
+            <a class="jouer" href="https://tonoplas909.github.io/race-club/"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>Jouer</a>
+          </section>
         </div>
 
         <div class="cible" id="cible" aria-hidden="true"></div>
@@ -304,6 +332,7 @@
           <a class="vignette" href="https://tonoplas909.github.io/factory-club/" data-modele="chantier"><img src="images/chantier-orbital.jpg" width="1920" height="1200" alt="" loading="lazy"><span>Chantier Orbital</span></a>
           <a class="vignette" href="https://tonoplas909.github.io/volley-club/" data-modele="volley"><img src="images/volley-club.jpg" width="1920" height="1200" alt="" loading="lazy"><span>Volley Club</span></a>
           <a class="vignette" href="https://tonoplas909.github.io/tanks/" data-modele="tanks"><img src="images/tanks.jpg" width="1920" height="1200" alt="" loading="lazy"><span>Tanks!</span></a>
+          <a class="vignette" href="https://tonoplas909.github.io/race-club/" data-modele="race"><img src="images/race-club.jpg" width="1920" height="1200" alt="" loading="lazy"><span>Race Club</span></a>
         </nav>
       </div>
     </section>
@@ -323,6 +352,7 @@
             <tr><th scope="row">Chantier Orbital</th><td>JavaScript et Canvas 2D, sans dépendance</td><td><a href="https://github.com/Tonoplas909/factory-club">factory-club</a></td></tr>
             <tr><th scope="row">Volley Club</th><td>TypeScript, Vite et Three.js</td><td><a href="https://github.com/Tonoplas909/volley-club">volley-club</a></td></tr>
             <tr><th scope="row">Tanks!</th><td>JavaScript, Canvas 2D et WebRTC</td><td><a href="https://github.com/Tonoplas909/tanks">tanks</a></td></tr>
+            <tr><th scope="row">Race Club</th><td>TypeScript, Vite et Three.js</td><td><a href="https://github.com/Tonoplas909/race-club">race-club</a></td></tr>
           </tbody>
         </table>
       </div>

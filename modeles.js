@@ -20,7 +20,7 @@ export function chargerModeles() {
   return chargement;
 }
 
-function atelier({ THREE, RoomEnvironment, driftCar, rallyeCar, motoBike, volleyJoueur, volleyBallon }, cubes) {
+function atelier({ THREE, RoomEnvironment, driftCar, rallyeCar, motoBike, volleyJoueur, volleyBallon, raceMonoplace }, cubes) {
   // Un canvas WebGL transparent et sa scène éclairée.
   function studio(options = {}) {
     const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, ...options });
@@ -225,6 +225,32 @@ function atelier({ THREE, RoomEnvironment, driftCar, rallyeCar, motoBike, volley
         },
       };
     },
+    // La monoplace de Race Club, construite par le jeu : sa fonction maj() fait rouler et braquer les roues.
+    race() {
+      const voiture = raceMonoplace();
+      // maj() replace la voiture à l'origine : on la centre par un groupe à part
+      const { cale, hauteur } = normaliser(new THREE.Group().add(voiture.groupe));
+      const etincelles = eclats({
+        nombre: 18, geometrie: new THREE.TetrahedronGeometry(1, 0), couleurs: [0xffd23f, 0xff9a3c, 0xfff2dd], duree: 0.5, gravite: 1.4,
+        naissance: (r) => [r(-0.1, 0.1), -hauteur / 2 + 0.01, r(-0.5, -0.42)],
+        vitesse: (r) => [r(-0.25, 0.25), r(0.05, 0.35), r(-0.7, -0.3)],
+        taille: (t) => 0.014 * (1 - t * 0.6),
+      });
+      let roule = 0;
+      let avant = 0;
+      return {
+        objet: new THREE.Group().add(cale, etincelles.groupe), eclats: etincelles, sol: -hauteur / 2,
+        vivre(t, p) {
+          // le chemin parcouru s'additionne : l'allure suit p sans saut
+          roule += Math.min(0.1, Math.max(0, t - avant)) * 30 * p;
+          avant = t;
+          voiture.maj({
+            x: 0, z: 0, heading: 0, surface: 'piste', wheelSpin: roule,
+            steer: Math.sin(t * 1.3) * 0.25 * p, ay: Math.sin(t * 1.3) * 9 * p, ax: Math.sin(t * 2.1) * 5 * p,
+          });
+        },
+      };
+    },
     // Tanks! est dessiné en 2D : le char reprend les mesures et les couleurs
     // de drawTankShape (en pixels du jeu), avec des hauteurs ajoutées ici.
     tanks() {
@@ -336,7 +362,7 @@ function atelier({ THREE, RoomEnvironment, driftCar, rallyeCar, motoBike, volley
   };
 
   // ---- le bout de terrain de chaque jeu, sous son objet -------------------
-  const SOLS = { drift: 0x2b2d36, rallye: 0x7a5a3c, moto: 0x34353d, chantier: 0x23242c, volley: 0xdcb362, tanks: 0xd9d5cc };
+  const SOLS = { drift: 0x2b2d36, rallye: 0x7a5a3c, moto: 0x34353d, chantier: 0x23242c, volley: 0xdcb362, tanks: 0xd9d5cc, race: 0x5a8f3c };
   const bloc = (l, h, p, couleur, x = 0, y = 0, z = 0) => {
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(l, h, p), new THREE.MeshLambertMaterial({ color: couleur }));
     mesh.position.set(x, y, z);
@@ -384,6 +410,12 @@ function atelier({ THREE, RoomEnvironment, driftCar, rallyeCar, motoBike, volley
       for (const x of [-0.52, 0.52]) groupe.add(bloc(0.035, 0.62, 0.035, 0xe9e7e0, x, 0.31, -0.3));
       for (const y of [0.4, 0.5, 0.6]) groupe.add(bloc(1.04, 0.012, 0.012, 0xe9e7e0, 0, y, -0.3));
       for (let x = -0.4; x <= 0.41; x += 0.133) groupe.add(bloc(0.008, 0.2, 0.008, 0xe9e7e0, x, 0.5, -0.3));
+    } else if (nom === 'race') {
+      // un bout de piste : bitume, puis vibreurs rouge et blanc
+      groupe.add(bloc(0.7, 0.008, 1, 0x2a2c33, 0, 0.004, 0));
+      for (let i = 0; i < 10; i++) {
+        for (const s of [-1, 1]) groupe.add(bloc(0.05, 0.012, 0.1, i % 2 ? 0xf2f2f2 : 0xd8282e, s * 0.375, 0.006, -0.45 + i * 0.1));
+      }
     }
     return groupe;
   }

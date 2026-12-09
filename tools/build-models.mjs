@@ -1,6 +1,6 @@
 // Extrait les modèles 3D des jeux vers models/. À relancer seulement si un véhicule change.
 //   node tools/build-models.mjs
-// Les dépôts sont cherchés à côté de club-club ; sinon : DRIFT_DIR, RALLYE_DIR, MOTO_DIR, VOLLEY_DIR, FACTORY_DIR.
+// Les dépôts sont cherchés à côté de club-club ; sinon : DRIFT_DIR, RALLYE_DIR, MOTO_DIR, VOLLEY_DIR, FACTORY_DIR, RACE_DIR.
 // esbuild et three viennent des node_modules de Drift Club (npm install là-bas).
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { resolve, join, dirname } from 'node:path';
@@ -19,6 +19,7 @@ const rallye = repo('RALLYE_DIR', 'rallye-club');
 const moto = repo('MOTO_DIR', 'moto-club');
 const volley = repo('VOLLEY_DIR', 'volley-club');
 const factory = repo('FACTORY_DIR', 'factory-club');
+const race = repo('RACE_DIR', 'race-club');
 const esbuild = createRequire(join(drift, 'package.json'))('esbuild');
 mkdirSync(join(root, 'models'), { recursive: true });
 
@@ -37,6 +38,8 @@ await esbuild.build({
       import { Bike } from '${moto}/src/bike.js';
       import { createPlayers } from '${volley}/src/render/players.ts';
       import { createBall } from '${volley}/src/render/ball.ts';
+      import { creerVoiture3D } from '${race}/src/game/voiture3d.ts';
+      import { CARS as RACE_CARS } from '${race}/src/core/physics/cars.ts';
       export { THREE, RoomEnvironment };
       export const driftCar = () => new CarView(buildJdmCar(CAR_SHAPES.equilibree), '#e03426', false, null).root;
       export const rallyeCar = () => {
@@ -55,6 +58,8 @@ await esbuild.build({
         return { corps, bras: corps.children.filter((c) => c.isGroup) };
       };
       export const volleyBallon = () => createBall().group.children[0];
+      // la monoplace de Race Club, avec sa fonction maj() qui braque et fait rouler les roues
+      export const raceMonoplace = () => creerVoiture3D(RACE_CARS.formule);
     `,
   },
   bundle: true,
@@ -70,7 +75,7 @@ await esbuild.build({
     },
   }],
   outfile: join(root, 'models', 'vehicules.js'),
-  banner: { js: '/* Modèles de Drift Club, Rallye Club, Moto Club et Volley Club. Three.js, licence MIT. Généré par tools/build-models.mjs. */' },
+  banner: { js: '/* Modèles de Drift Club, Rallye Club, Moto Club, Volley Club et Race Club. Three.js, licence MIT. Généré par tools/build-models.mjs. */' },
   logLevel: 'warning',
 });
 

@@ -19,6 +19,7 @@ html { scroll-behavior: smooth; scroll-padding-top: var(--nav-h); }
 [data-actif="chantier"], [data-jeu="chantier"] { --jeu: var(--color-chantier); }
 [data-actif="volley"], [data-jeu="volley"] { --jeu: var(--color-volley); }
 [data-actif="tanks"], [data-jeu="tanks"] { --jeu: var(--color-tanks); }
+[data-actif="race"], [data-jeu="race"] { --jeu: var(--color-race); }
 
 h1, h2, h3 { text-transform: uppercase; }
 
@@ -50,6 +51,7 @@ h1, h2, h3 { text-transform: uppercase; }
 .chargement i:nth-child(4) { --rang: 3; --teinte: var(--color-chantier); }
 .chargement i:nth-child(5) { --rang: 4; --teinte: var(--color-volley); }
 .chargement i:nth-child(6) { --rang: 5; --teinte: var(--color-tanks); }
+.chargement i:nth-child(7) { --rang: 6; --teinte: var(--color-race); }
 
 /* l'ouverture entre en scène pendant que le rideau se lève */
 .en-entree .barre { animation: tombe 600ms var(--ease-out) 700ms backwards; }
@@ -63,7 +65,8 @@ h1, h2, h3 { text-transform: uppercase; }
 .en-entree .selecteur button:nth-child(4) { animation-delay: 800ms; }
 .en-entree .selecteur button:nth-child(5) { animation-delay: 850ms; }
 .en-entree .selecteur button:nth-child(6) { animation-delay: 900ms; }
-.en-entree .selecteur button.selecteur__arret { animation-delay: 950ms; }
+.en-entree .selecteur button:nth-child(7) { animation-delay: 950ms; }
+.en-entree .selecteur button.selecteur__arret { animation-delay: 1000ms; }
 
 @keyframes glisse-gauche { from { opacity: 0; transform: translateX(calc(-1 * var(--space-2xl))); } }
 @keyframes glisse-droite { from { opacity: 0; transform: translateX(var(--space-2xl)) skewX(-10deg); } }
@@ -191,7 +194,8 @@ h1, h2, h3 { text-transform: uppercase; }
 .jeux.avec-3d[data-actif="moto"] .decors [data-pour="moto"],
 .jeux.avec-3d[data-actif="chantier"] .decors [data-pour="chantier"],
 .jeux.avec-3d[data-actif="volley"] .decors [data-pour="volley"],
-.jeux.avec-3d[data-actif="tanks"] .decors [data-pour="tanks"] { opacity: 1; }
+.jeux.avec-3d[data-actif="tanks"] .decors [data-pour="tanks"],
+.jeux.avec-3d[data-actif="race"] .decors [data-pour="race"] { opacity: 1; }
 .decors::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, color-mix(in oklab, var(--color-paper) 92%, transparent) 18%, color-mix(in oklab, var(--color-paper) 40%, transparent) 52%, transparent 78%); }
 
 /* posé au-dessus du texte des chapitres, qui remonte sur la scène */
@@ -235,6 +239,7 @@ h1, h2, h3 { text-transform: uppercase; }
 .console__ecran[data-actif="chantier"] { --jeu: var(--color-chantier); }
 .console__ecran[data-actif="volley"] { --jeu: var(--color-volley); }
 .console__ecran[data-actif="tanks"] { --jeu: var(--color-tanks); }
+.console__ecran[data-actif="race"] { --jeu: var(--color-race); }
 
 .fonds { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
 .fond { position: absolute; inset: 0; opacity: 0; transition: opacity var(--dur-long) var(--ease-out); }
@@ -247,7 +252,8 @@ h1, h2, h3 { text-transform: uppercase; }
 .console__ecran[data-actif="moto"] .fond[data-pour="moto"],
 .console__ecran[data-actif="chantier"] .fond[data-pour="chantier"],
 .console__ecran[data-actif="volley"] .fond[data-pour="volley"],
-.console__ecran[data-actif="tanks"] .fond[data-pour="tanks"] { opacity: 1; }
+.console__ecran[data-actif="tanks"] .fond[data-pour="tanks"],
+.console__ecran[data-actif="race"] .fond[data-pour="race"] { opacity: 1; }
 .fonds::after {
   content: "";
   position: absolute;
@@ -269,7 +275,8 @@ h1, h2, h3 { text-transform: uppercase; }
 .console__ecran[data-actif="moto"] .fiche[data-pour="moto"],
 .console__ecran[data-actif="chantier"] .fiche[data-pour="chantier"],
 .console__ecran[data-actif="volley"] .fiche[data-pour="volley"],
-.console__ecran[data-actif="tanks"] .fiche[data-pour="tanks"] { display: grid; justify-items: start; gap: var(--space-md); }
+.console__ecran[data-actif="tanks"] .fiche[data-pour="tanks"],
+.console__ecran[data-actif="race"] .fiche[data-pour="race"] { display: grid; justify-items: start; gap: var(--space-md); }
 .fiche > * { animation: arrive var(--dur-long) var(--ease-out) both; }
 .fiche > :nth-child(2) { animation-delay: 50ms; }
 .fiche > :nth-child(3) { animation-delay: 100ms; }

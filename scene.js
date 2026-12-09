@@ -32,6 +32,11 @@ const POSES = {
     depart: { u: 0.186, v: 0.5, taille: 0.04, lacet: Math.PI / 2, tangage: 1.45 },
     arrivee: { taille: 0.62, dy: 0.04, lacet: 0.8, tangage: 0.3 },
   },
+  race: {
+    // la caméra hélico du jeu : la monoplace est vue de derrière, un peu de haut
+    depart: { u: 0.497, v: 0.62, taille: 0.185, lacet: Math.PI, tangage: 0.52 },
+    arrivee: { taille: 0.98, dy: 0.03, lacet: -0.65, tangage: 0.22 },
+  },
 };
 const FORMAT = 1.6; // largeur / hauteur des captures
 
